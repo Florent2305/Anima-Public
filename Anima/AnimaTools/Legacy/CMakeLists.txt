@@ -1,0 +1,8 @@
+cmake_path(GET CMAKE_CURRENT_SOURCE_DIR STEM DIRNAME)
+set(PROJECT_PREFIX anima${DIRNAME})
+
+add_subdirectory(AnalyticAssociatedLegendre)
+add_subdirectory(ApplyVtkTransform)
+add_subdirectory(DisplacementFieldJacobian)
+add_subdirectory(GenerateIsoradiusSurfaceFromDDI)
+add_subdirectory(PyramidImage)

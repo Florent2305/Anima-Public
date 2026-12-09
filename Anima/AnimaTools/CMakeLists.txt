@@ -5,6 +5,7 @@
 add_subdirectory(Diffusion)
 add_subdirectory(Image)
 add_subdirectory(Intensity)
+add_subdirectory(Legacy)
 add_subdirectory(Noise)
 add_subdirectory(Registration)
 add_subdirectory(Relaxometry)
