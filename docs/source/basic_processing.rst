@@ -15,24 +15,24 @@ Image arithmetic
 ROI intensities statistics
 --------------------------
 
-**animaROIIntensitiesStats** provides statistics (mean, max, median, variance) in regions of interests on an image or a list of images in a text file.
+**animaStatisticsSummarizeImagesPerROI** provides statistics (mean, max, median, variance) in regions of interests on an image or a list of images in a text file.
 
 *Example:* this computes the median in each label of roi_image.nii.gz of the input image image.nii.gz. The output is given in a csv file data.csv
 
 .. code-block:: sh
 
-	animaROIIntensitiesStats -i image.nii.gz -r roi_image.nii.gz -o data.csv -s median
+	animaStatisticsSummarizeImagesPerROI -i image.nii.gz -r roi_image.nii.gz -o data.csv -s median
 
 Image averaging
 ---------------
 
-**animaAverageImages** provides a tool to average multiple images (vector or scalar) into a single one. 
+**animaStatisticsSummarizeImagesAsMeanImage** provides a tool to average multiple images (vector or scalar) into a single one. 
 
 *Example:* this computes the average from all images listed in listFiles.txt. listMasks.txt specifies a list of masks of interest applicable for each image.
 
 .. code-block:: sh
  
-	animaAverageImages -i listFiles.txt -m listMasks.txt -o outputImage.nrrd 
+	animaStatisticsSummarizeImagesAsMeanImage -i listFiles.txt -m listMasks.txt -o outputImage.nrrd 
 
 Image collapse
 --------------
@@ -75,7 +75,7 @@ Image vectorization
 Connected components
 --------------------
 
-**animaConnectedComponents** computes connected components from a binary image. Optionally, it may take a minimal component size, under which the components will be removed.
+**animaSegmentationCompareBinaryImagesAsConnectedComponents** computes connected components from a binary image. Optionally, it may take a minimal component size, under which the components will be removed.
 
 Image conversion
 ----------------
@@ -116,7 +116,7 @@ Image smoothing
 Morphological operations
 ------------------------
 
-**animaMorphologicalOperations** computes usual morphological operations (erosion, dilation, opening, closure), with a specified radius expressed in millimeters. 
+**animaImageApplyMorphologicalOperation** computes usual morphological operations (erosion, dilation, opening, closure), with a specified radius expressed in millimeters. 
 
 References
 ----------

@@ -76,7 +76,7 @@ In addition to estimation, we provide two ways of performing model selection and
 MCM processing tools
 """"""""""""""""""""
 
-**animaMCMAverageImages** provides a way to average several volumes of MCM into just one (e.g. an atlas of those images), using the averaging and interpolation framework proposed in [11]. It works in a similar manner to the `animaAverageImages` described in the basic tools page.
+**animaDiffusionAverageUnweightedMCM** provides a way to average several volumes of MCM into just one (e.g. an atlas of those images), using the averaging and interpolation framework proposed in [11]. It works in a similar manner to the `animaStatisticsSummarizeImagesAsMeanImage` described in the basic tools page.
 
 **animaMCMScalarMaps** provides voxel-wise measures extracted from an MCM image. The currently supported parameters include: isotropic water proportions (free water and isotropic restricted), anisotropic water proportion, apparent diffusivities (mean, axial, radial), fractional anisotropy. These last parameters can be extracted either only from anisotropic compartments (weighted average over them) or the whole model.
 
@@ -166,7 +166,7 @@ Tractography tools
 Application of transformations
 """"""""""""""""""""""""""""""
 
-**animaFibersApplyTransformSerie** works in the same way as resampler tools provided on the :doc:`registration page <registration>` except that it applies a series of transformations to a set of fibers. Please refer to that section for more details.
+**animaDiffusionApplyTransformsToFibers** works in the same way as resampler tools provided on the :doc:`registration page <registration>` except that it applies a series of transformations to a set of fibers. Please refer to that section for more details.
 
 Counting fibers in image voxels
 """""""""""""""""""""""""""""""

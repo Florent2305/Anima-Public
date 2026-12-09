@@ -11,45 +11,45 @@ We provide a set of basic tools related to segmentation that can be used easily.
 Dice score computation
 ^^^^^^^^^^^^^^^^^^^^^^
 
-**animaDiceMeasure** computes the Dice score between two labeled segmentations. For binary images, it computes the Dice or Jaccard scores. For multi-labeled images, it either outputs the individual label scores or the total overlap score as in Klein et al. [1] (``-T`` option).
+**animaSegmentationCompareLabelImagesUsingDiceScore** computes the Dice score between two labeled segmentations. For binary images, it computes the Dice or Jaccard scores. For multi-labeled images, it either outputs the individual label scores or the total overlap score as in Klein et al. [1] (``-T`` option).
 
 Image thresholding
 ^^^^^^^^^^^^^^^^^^
 
-**animaThrImage** thresholds an image, using one or several thresholds. 
+**animaSegmentationThresholdImageToBinaryImage** thresholds an image, using one or several thresholds. 
 
 *Example:* this thresholds the input Image.nii.gz to keep only voxels whose values are between 0.5 and 1.5.
 
 .. code-block:: sh
 
-	animaThrImage -i Image.nii.gz -t 0.5 -u 1.5 -o BinaryImage.nii.gz
+	animaSegmentationThresholdImageToBinaryImage -i Image.nii.gz -t 0.5 -u 1.5 -o BinaryImage.nii.gz
 
-**animaOtsuThrImage** computes the Otsu automatic thresholding in several classes of an input image.
+**animaSegmentationThresholdImageToLabelImage** computes the Otsu automatic thresholding in several classes of an input image.
 
 Majority voting label fusion
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**animaMajorityLabelVoting** provides an implementation of majority voting: i.e. a fusion where each voxel is affected the most probable occurence of a set of labels. It takes as an input a list of segmentation images (``-i``: either as a 4D image or a text file with each line indicating the filename of a segmentation) and outputs the majority vote in an image given with ``-o``.
+**animaSegmentationAggregateLabelImagesUsingMajorityVoting** provides an implementation of majority voting: i.e. a fusion where each voxel is affected the most probable occurence of a set of labels. It takes as an input a list of segmentation images (``-i``: either as a 4D image or a text file with each line indicating the filename of a segmentation) and outputs the majority vote in an image given with ``-o``.
 
 Image holes filler
 ^^^^^^^^^^^^^^^^^^
 
-**animaFillHoleImage** provides a simple tool that fills small holes in segmentations that are not connected with the background.
+**animaSegmentationFillHole** provides a simple tool that fills small holes in segmentations that are not connected with the background.
 
 Image masking
 ^^^^^^^^^^^^^
 
-**animaMaskImage** simply takes an image and a binary mask and applies the mask to the input image.
+**animaImageApplyMask** simply takes an image and a binary mask and applies the mask to the input image.
 
 Isosurface extraction
 ^^^^^^^^^^^^^^^^^^^^^
 
-**animaIsosurface** takes as an input image and extracts its isosurface at the level given by the ``-t`` option. Decimation and smoothing of the resulting surface can also be controlled.
+**animaSegmentationConvertBinaryImageToIsosurface** takes as an input image and extracts its isosurface at the level given by the ``-t`` option. Decimation and smoothing of the resulting surface can also be controlled.
 
 Graph cut segmentation
 ----------------------
 
-We provide an implementation of Lecoeur et al. graph cut segmentation algorithm [1], using the spectral gradient for multimodal images. It is implemented in the **animaGraphCut** tool.
+We provide an implementation of Lecoeur et al. graph cut segmentation algorithm [1], using the spectral gradient for multimodal images. It is implemented in the **animaSegmentationEstimateTissueLabelsUsingLecoeurAlgorithem** tool.
 
 Multiple sclerosis lesions segmentation
 ---------------------------------------
@@ -60,7 +60,7 @@ We provide an implementation of one of the multiple sclerosis (MS) segmentation 
 
 .. code-block:: sh
 
-	animaGcStremMsLesionsSegmentation -m brain_mask.nii.gz -a 1 --rej 0.2 --min-fuzzy 1 --max-fuzzy 2 --intT2 3 --intFLAIR 2 --rb --ml 3 -i T1.nii.gz -j T2.nii.gz -l FLAIR.nii.gz --ini 2 -o lesion_seg.nii.gz --out-csf csf_seg.nii.gz --out-gm gm_seg.nii.gz --out-wm wm_seg.nii.gz --out-gc gc_seg.nii.gz 
+	animaSegmentationEstimateLesions -m brain_mask.nii.gz -a 1 --rej 0.2 --min-fuzzy 1 --max-fuzzy 2 --intT2 3 --intFLAIR 2 --rb --ml 3 -i T1.nii.gz -j T2.nii.gz -l FLAIR.nii.gz --ini 2 -o lesion_seg.nii.gz --out-csf csf_seg.nii.gz --out-gm gm_seg.nii.gz --out-wm wm_seg.nii.gz --out-gc gc_seg.nii.gz 
 
 The parameters are as follows: 
 
@@ -78,13 +78,13 @@ The parameters are as follows:
 EM brain tissues segmentation
 -----------------------------
 
-This tool provides a simple implementation of expectation-maximization based three classes segmentation (CSF, white and greay matter). It uses an atlas registered to the subject of interest to provide a prior on the classes. The tool is named **animaTissuesEMSegmentation**.
+This tool provides a simple implementation of expectation-maximization based three classes segmentation (CSF, white and greay matter). It uses an atlas registered to the subject of interest to provide a prior on the classes. The tool is named **animaSegmentationEstimateTissueLabelsUsingEM**.
 
-*Example:* This example illustrates how to use **animaTissuesEMClassification**. It takes as inputs a list of different modalities (``-i`` option with a text file with on each line an image of a modality), and a tissues probability map (``-t`` option: 3D vector image registered on the input with each component of the vector denoting a tissue), and a brain mask (``-m`` option). It outputs the tissue classification after running the EM algorithm (``-o`` option).
+*Example:* This example illustrates how to use **animaSegmentationEstimateTissueLabelsUsingEM**. It takes as inputs a list of different modalities (``-i`` option with a text file with on each line an image of a modality), and a tissues probability map (``-t`` option: 3D vector image registered on the input with each component of the vector denoting a tissue), and a brain mask (``-m`` option). It outputs the tissue classification after running the EM algorithm (``-o`` option).
 
 .. code-block:: sh
 
-	animaTissuesEMClassification -i dataList.txt -m brain_mask.nrrd -t Tissue_Priors.nrrd -o Tissue_classification.nrrd
+	animaSegmentationEstimateTissueLabelsUsingEM -i dataList.txt -m brain_mask.nrrd -t Tissue_Priors.nrrd -o Tissue_classification.nrrd
 
 Segmentation validation tools
 -----------------------------
@@ -96,20 +96,20 @@ Dice measure
 
 Anima comes with two tools for computing the Dice measure:
 
-* **animaDiceMeasure** computes Dice scores between two label images (i.e. with each pixel having an integer label). It can either output the Dice scores for each label individually or compute the total overlap score as proposed by Klein et al. [5] (``-T`` option)
-* **animaFuzzyDiceMeasure** computes the generalized Dice score between fuzzy segmentations of a structure as proposed by Crum et al. [6]
+* **animaSegmentationCompareLabelImagesUsingDiceScore** computes Dice scores between two label images (i.e. with each pixel having an integer label). It can either output the Dice scores for each label individually or compute the total overlap score as proposed by Klein et al. [5] (``-T`` option)
+* **animaSegmentationCompareFuzzyLabelImagesUsingDiceScore** computes the generalized Dice score between fuzzy segmentations of a structure as proposed by Crum et al. [6]
 
 Both tools have an option to output the Jaccard score instead of the Dice score (``-J`` option), both scores being related by a monotonic function.
 
 Detected components
 ^^^^^^^^^^^^^^^^^^^
 
-**animaDetectedComponents** provides an evaluation tool that counts the number of connected components in a reference binary segmentation that are actually detected by a test segmentation. This does not mean that the components are very well segmented but rather that the test segmentation detect sufficiently the components. The output is a CSV file detailing for the reference image the number of connected components, their sizes and if they were detected by the test segmentation.
+**animaSegmentationCompareBinaryImagesAsNumberOfConnectedComponents** provides an evaluation tool that counts the number of connected components in a reference binary segmentation that are actually detected by a test segmentation. This does not mean that the components are very well segmented but rather that the test segmentation detect sufficiently the components. The output is a CSV file detailing for the reference image the number of connected components, their sizes and if they were detected by the test segmentation.
 
 Segmentation performance analyzer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**animaSegPerfAnalyzer** includes all metrics that were computed for the MS segmentation challenge at MICCAI in 2016. This tool was used to compute the results available as supplementary material `here <https://doi.org/10.5281/zenodo.1307652>`_. Please refer to our article [4] for more details on the measures.
+**animaSegmentationCompareLesionDetectionAlgorithms** includes all metrics that were computed for the MS segmentation challenge at MICCAI in 2016. This tool was used to compute the results available as supplementary material `here <https://doi.org/10.5281/zenodo.1307652>`_. Please refer to our article [4] for more details on the measures.
 
 References
 ----------

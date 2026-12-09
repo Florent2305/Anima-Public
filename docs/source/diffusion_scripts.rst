@@ -9,7 +9,7 @@ Diffusion images preprocessing script
 This script combines several preprocessing steps to prepare data with the following steps (in that order):
 
 * if -D option is given, correct gradients to match requirements from Anima (in real space i.e. the scanner space)
-* Eddy current correction and motion correction using the experimental tool from Anima **animaEddyCurrentCorrection**
+* Eddy current correction and motion correction using the experimental tool from Anima **animaRegistrationEstimateEddyCurrentDistortionCorrection**
 * distortion correction using the method proposed in [1]
 * reorientation of the DWI volume to be axial on the z-axis and have no reversed axis
 * Denoising using the NL-Means method [2]

@@ -7,31 +7,31 @@ Patient to group comparison
 General patient to group comparison
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Patient to group comparison tools provides ways to compare a single patient image (scalar, log-tensor fields, vector fields, ODFs,...) to a group (population) of control images. The most general executable for it is **animaPatientToGroupComparison**. It handles any vector image type that represents data in a vector space (e.g. scalar images, log-tensor images obtained from **animaLogTensors**, stacked multimodal data...). It implements the test proposed in [1] but without direction sampling of the data. It also handles dimensionality reduction through PCA on the control database (``-E`` and ``-e`` options).
+Patient to group comparison tools provides ways to compare a single patient image (scalar, log-tensor fields, vector fields, ODFs,...) to a group (population) of control images. The most general executable for it is **animaStatisticsComparePatientToGroup**. It handles any vector image type that represents data in a vector space (e.g. scalar images, log-tensor images obtained from **animaLogTensors**, stacked multimodal data...). It implements the test proposed in [1] but without direction sampling of the data. It also handles dimensionality reduction through PCA on the control database (``-E`` and ``-e`` options).
 
 *Example:* this tests at each voxel testedImage against the list of controls (specified in listControls.txt: one line = one image to load). For speed reasons, it is highly desirable to use computationMask.nii.gz, which can be the intersection of brain masks of the controls and the tested image. It outputs p-values and z-scores of the test.
 
 .. code-block:: sh
 
-	animaPatientToGroupComparison -i testedImage.nii.gz -I listControls.txt -o zScore.nii.gz -O pValues.nii.gz -m computationMask.nii.gz
+	animaStatisticsComparePatientToGroup -i testedImage.nii.gz -I listControls.txt -o zScore.nii.gz -O pValues.nii.gz -m computationMask.nii.gz
 
 ODF patient to group comparison
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**animaPatientToGroupODFComparison** implements the same test as in [1] but for ODF data. In addition to parameters of **animaPatientToGroupComparison**, the user has to specify a set of gradient directions (bvec or text file) on which the ODF will be sampled.
+**animaStatisticsComparePatientToGroupUsingODF** implements the same test as in [1] but for ODF data. In addition to parameters of **animaStatisticsComparePatientToGroup**, the user has to specify a set of gradient directions (bvec or text file) on which the ODF will be sampled.
 
 Along fibers patient to group comparison
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**animaPatientToGroupComparisonOnTracks** implements the same test as in [1] but is doing so for properties along fiber tracts. It takes as an inputs fiber compatible formats (vtk, vtp, fds), a single one for the patient and a text file list of reference fibers. For each point of the patient fiber tract and each attribute in the fibers, it will compute the associated p-value. As for its voxelwise counterparts, it is advised to use FDR correction to correct for multiple comparisons afterwards.
+**animaDiffusionTrackComparePatientToGroup** implements the same test as in [1] but is doing so for properties along fiber tracts. It takes as an inputs fiber compatible formats (vtk, vtp, fds), a single one for the patient and a text file list of reference fibers. For each point of the patient fiber tract and each attribute in the fibers, it will compute the associated p-value. As for its voxelwise counterparts, it is advised to use FDR correction to correct for multiple comparisons afterwards.
 
 Non local patient to group comparison
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Non-local patient to group comparison tools implement the method proposed in [2] for DTI images. These consist of three tools. The main one is **animaNLMeansPatientToGroupComparison** which performs the comparison itself by looking for patches around a given position, similarly to NL-Means denoising. It adds four options (``-d``, ``-D``, ``--dbcovave``, ``--dbcovstd``) to perform the average and standard deviation tests on the test image. Those four options require images as an input. They are provided by two other tools: 
+Non-local patient to group comparison tools implement the method proposed in [2] for DTI images. These consist of three tools. The main one is **animaStatisticsComparePatientToGroupViaNLMeans** which performs the comparison itself by looking for patches around a given position, similarly to NL-Means denoising. It adds four options (``-d``, ``-D``, ``--dbcovave``, ``--dbcovstd``) to perform the average and standard deviation tests on the test image. Those four options require images as an input. They are provided by two other tools: 
 
-* **animaLocalPatchMeanDistance** takes as an input the list of controls and provides two outputs: the one from ``-o`` is to be used for ``-d`` input of **animaNLMeansPatientToGroupComparison**, the one from ``-O`` is to be used for ``-D`` input of **animaNLMeansPatientToGroupComparison**)
-* **animaLocalPatchCovarianceDistance** takes as an input the list of controls and provides two outputs: the one from ``-o`` is to be used for ``--dbcovave`` input of **animaNLMeansPatientToGroupComparison**, the one from ``-O`` is to be used for ``--dbcovstd`` input of **animaNLMeansPatientToGroupComparison**)
+* **animaStatisticsExtractLocalPatchMeanDistances** takes as an input the list of controls and provides two outputs: the one from ``-o`` is to be used for ``-d`` input of **animaStatisticsComparePatientToGroupViaNLMeans**, the one from ``-O`` is to be used for ``-D`` input of **animaStatisticsComparePatientToGroupViaNLMeans**)
+* **animaStatisticsExtractLocalPatchCovarianceDistances** takes as an input the list of controls and provides two outputs: the one from ``-o`` is to be used for ``--dbcovave`` input of **animaStatisticsComparePatientToGroupViaNLMeans**, the one from ``-O`` is to be used for ``--dbcovstd`` input of **animaStatisticsComparePatientToGroupViaNLMeans**)
 
 Group comparison tools
 ----------------------
@@ -42,17 +42,17 @@ We provide an implementation of a population comparison tool proposed by Whitche
 
 .. code-block:: sh
 
-	animaCramersTest -l dataList.txt -m computationMask.nrrd -o outputPValues.nrrd -f firstGroup.txt -s secondGroup.txt
+	animaStatisticsCompareTwoPopulationsWithCramersTest -l dataList.txt -m computationMask.nrrd -o outputPValues.nrrd -f firstGroup.txt -s secondGroup.txt
 
 Multiple comparisons correction
 -------------------------------
 
-When doing the above mentioned tests, multiple comparisons are being made that need to be corrected for. **animaFDRCorrectPValues** implements FDR correction as presented by Benjamini and Hochberg [5]. It provides as an output thresholded p-values at q-value specified by the ``-q`` option. Similarly, **animaFibersFDRCorrectPValues** implements FDR correction on fibers, treating each point of the fibers as a single test.
+When doing the above mentioned tests, multiple comparisons are being made that need to be corrected for. **animaStatisticsAdjustPValuesGlobally** implements FDR correction as presented by Benjamini and Hochberg [5]. It provides as an output thresholded p-values at q-value specified by the ``-q`` option. Similarly, **animaStatisticsAdjustPValuesByFibers** implements FDR correction on fibers, treating each point of the fibers as a single test.
 
 Disease burden scores
 ---------------------
 
-Linked to a work presented at ISMRM 2021 [6], we have introduced a disease burden score tool, set to compute on a n input fiber bundle the percentage of fibers being impacted by abnormalities along their trajectories as detected by the patient to group comparison along fibers. This tool is called **animaFibersDiseaseScores**.
+Linked to a work presented at ISMRM 2021 [6], we have introduced a disease burden score tool, set to compute on a n input fiber bundle the percentage of fibers being impacted by abnormalities along their trajectories as detected by the patient to group comparison along fibers. This tool is called **animaDiffusionTrackDiseaseScores**.
 
 Low memory tools
 ----------------

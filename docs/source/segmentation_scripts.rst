@@ -29,7 +29,7 @@ As for the :doc:`atlasing <atlasing>` scripts, this script requires to be run on
 
 * registers a set of images with known segmentations (atlases) onto an image to be delineated
 * applies transformations to known segmentations
-* fuses the transformed segmentations using majority voting (**animaMajorityLabelVoting** in :doc:`segmentation tools <segmentation>`)
+* fuses the transformed segmentations using majority voting (**animaSegmentationAggregateLabelImagesUsingMajorityVoting** in :doc:`segmentation tools <segmentation>`)
 
 Several options are available:
 
@@ -48,7 +48,7 @@ Several options are available:
 Tissues classification
 ----------------------
 
-This script performs the task of tissues classification of a brain image (possibly with several modalities) using an external atlas of tissue probabilities. It basically performs the regsitrations needed to bring the atlas onto the brain image to classify and then run tissues classification using :doc:`animaTissuesEMSegmentation <segmentation>`. The script name is **animaAtlasEMTissuesSegmentation** and can be used as follows.
+This script performs the task of tissues classification of a brain image (possibly with several modalities) using an external atlas of tissue probabilities. It basically performs the regsitrations needed to bring the atlas onto the brain image to classify and then run tissues classification using :doc:`animaSegmentationEstimateTissueLabelsUsingEM <segmentation>`. The script name is **animaAtlasEMTissuesSegmentation** and can be used as follows.
 
 *Example:*
 
