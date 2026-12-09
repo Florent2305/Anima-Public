@@ -1,4 +1,6 @@
-project(${PROJECT_PREFIX}SegPickLesionSeeds)
+cmake_path(GET CMAKE_CURRENT_SOURCE_DIR STEM DIRNAME)
+set(PROJECT_PREFIX ${PROJECT_PREFIX}${DIRNAME})
+project(${PROJECT_PREFIX})
 
 ## #############################################################################
 ## List Sources
@@ -12,9 +14,9 @@ list_source_files(${PROJECT_NAME} ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_executable(${PROJECT_NAME} ${${PROJECT_NAME}_CFILES})
 
-# ##############################################################################
-# set target properties
-# ##############################################################################
+## ##############################################################################
+## set target properties
+## ##############################################################################
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

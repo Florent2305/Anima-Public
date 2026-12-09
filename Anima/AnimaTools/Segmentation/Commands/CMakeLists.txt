@@ -1,2 +1,0 @@
-add_subdirectory(CollapseLabelImage)
-add_subdirectory(ConnectedComponentsMetrics)
