@@ -1,2 +1,0 @@
-add_subdirectory(DenseMCM_SVF_BMRegistration)
-add_subdirectory(DenseTensorSVF_BMRegistration)

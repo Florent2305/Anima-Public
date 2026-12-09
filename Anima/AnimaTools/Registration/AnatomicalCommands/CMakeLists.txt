@@ -1,5 +1,0 @@
-add_subdirectory(BMDistortionCorrection)
-add_subdirectory(DenseSVF_BMRegistration)
-add_subdirectory(DistortionCorrection)
-add_subdirectory(EddyCurrentCorrection)
-add_subdirectory(PyramidalBMRegistration)

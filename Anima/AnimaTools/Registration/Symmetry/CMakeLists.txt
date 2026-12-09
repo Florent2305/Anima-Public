@@ -1,2 +1,0 @@
-add_subdirectory(SymmetryConstrainedRegistration)
-add_subdirectory(SymmetryPlane)
