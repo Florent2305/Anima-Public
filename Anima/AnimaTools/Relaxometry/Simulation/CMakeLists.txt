@@ -1,7 +1,0 @@
-add_subdirectory(BlochCoherentGRE)
-add_subdirectory(BlochGRE)
-add_subdirectory(BlochIR_GRE)
-add_subdirectory(BlochIR_SE)
-add_subdirectory(BlochSE)
-add_subdirectory(BlochSP_GRE)
-add_subdirectory(StimulatedSE)

@@ -1,0 +1,10 @@
+cmake_path(GET CMAKE_CURRENT_SOURCE_DIR STEM DIRNAME)
+set(PROJECT_PREFIX ${PROJECT_PREFIX}${DIRNAME})
+
+add_subdirectory(FromCoherentGradientEchoSequence)
+add_subdirectory(FromGradientEchoSequence)
+add_subdirectory(FromInversionRecoveryGradientEchoSequence)
+add_subdirectory(FromInversionRecoverySpinEchoSequence)
+add_subdirectory(FromSpinEchoSequence)
+add_subdirectory(FromSpoiledGradientEchoSequence)
+add_subdirectory(FromStimulatedSpinEchoSequence)
