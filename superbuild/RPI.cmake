@@ -6,10 +6,16 @@ set (cmake_args
   -DITK_DIR:PATH=${ITK_BUILD_DIR}
   )
 
+option(LATEST_RPI "Use latest RPI (default branch) instead of pinned release tag" OFF)
+
 set (location "")
 if (NOT DEFINED ${proj}_SRC_DIR)
-  set(tag V2.0.0)
-  set(location GIT_REPOSITORY ${GITHUB_PREFIX}Inria-Asclepios/RPI.git GIT_TAG ${tag})
+  if (LATEST_ALL OR LATEST_RPI)
+    set(location GIT_REPOSITORY ${GITHUB_PREFIX}Inria-Asclepios/RPI.git)
+  else()
+    set(tag V2.0.0)
+    set(location GIT_REPOSITORY ${GITHUB_PREFIX}Inria-Asclepios/RPI.git GIT_TAG ${tag})
+  endif()
 endif()
 
 set(${proj}_DEPS "")

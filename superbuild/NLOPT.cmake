@@ -12,9 +12,16 @@ set (cmake_args
   -DNLOPT_CXX:BOOL=ON
   )
 
+option(LATEST_NLOPT "Use latest NLOPT (default branch) instead of pinned release tag" OFF)
+
 set (location "")
 if (NOT DEFINED ${proj}_SRC_DIR)
-  set(location GIT_REPOSITORY ${GITHUB_PREFIX}stevengj/nlopt.git GIT_TAG origin/master)
+  if (LATEST_ALL OR LATEST_NLOPT)
+    set(location GIT_REPOSITORY ${GITHUB_PREFIX}stevengj/nlopt.git)
+  else()
+    set(tag v2.11.0)
+    set(location GIT_REPOSITORY ${GITHUB_PREFIX}stevengj/nlopt.git GIT_TAG ${tag})
+  endif()
 endif()
 
 ExternalProject_Add(${proj}

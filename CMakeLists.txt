@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10.2)
+cmake_minimum_required(VERSION 3.20)
 
 cmake_policy(SET CMP0048 NEW)
 project(ANIMA_SUPERBUILD VERSION 4.2)
@@ -22,6 +22,7 @@ option(USE_NLOPT "Build NLOPT dependencies" ON)
 option(BUILD_ANIMA_TOOLS "Build ANIMA tools" ON)
 option(BUILD_ANIMA_TESTING "Build ANIMA testing executables" OFF)
 option(BUILD_ANIMA_DOCUMENTATION "Build ANIMA doxygen" OFF)
+option(LATEST_ALL "Use latest upstream branches for all external dependencies instead of pinned release tags" OFF)
 
 # Define default build type if needed
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)

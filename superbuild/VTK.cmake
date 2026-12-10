@@ -8,10 +8,16 @@ set (cmake_args
   -DVTK_LEGACY_REMOVE:BOOL=ON
   )
 
+option(LATEST_VTK "Use latest VTK (default branch) instead of pinned release tag" OFF)
+
 set (location "")
 if (NOT DEFINED ${proj}_SRC_DIR)
-  set(tag origin/release)
-  set(location GIT_REPOSITORY ${GITHUB_PREFIX}Kitware/VTK.git GIT_TAG ${tag})
+  if (LATEST_ALL OR LATEST_VTK)
+    set(location GIT_REPOSITORY ${GITHUB_PREFIX}Kitware/VTK.git)
+  else()
+    set(tag v9.7.2)
+    set(location GIT_REPOSITORY ${GITHUB_PREFIX}Kitware/VTK.git GIT_TAG ${tag})
+  endif()
 endif()
 
 ExternalProject_Add(${proj}

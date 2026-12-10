@@ -163,9 +163,16 @@ if(${OLD_NAME_COMPATIBILITY})
   # Adds a custom target rebuild mapping files.
   # This target is used as a dependency to ensure the files are created after the executables are built.
 
+  get_property(_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+  if(_is_multi_config)
+    set(_new_to_old_path "${CMAKE_BINARY_DIR}/bin/Release")
+  else()
+    set(_new_to_old_path "${CMAKE_BINARY_DIR}/bin")
+  endif()
+
   # Defines the command to create the mapping files (newToOld.csv and oldToNew.csv).
   set(PAIRING_CSV_COMMAND ${CMAKE_COMMAND}
-                         -DNEW_TO_OLD_PATH:STRING=${CMAKE_BINARY_DIR}/bin
+                         -DNEW_TO_OLD_PATH:STRING=${_new_to_old_path}
                          -DOLD_TO_NEW_PATH:STRING=${OLD_NAME_PATH}
                          -DPAIRING_DIR:STRING=${CMAKE_SOURCE_DIR}/cmake/pairing/
                          -P

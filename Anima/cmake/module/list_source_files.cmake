@@ -51,7 +51,7 @@ foreach(dir ${ARGV})
     ${dir}/*.hxx
     )
   set(${project_name}_TEMPLATES
-    ${SOURCES}
+    ${TEMPLATES}
     ${${project_name}_TEMPLATES}
     )
 
@@ -146,7 +146,7 @@ foreach(dir ${ARGV})
     ${dir}/*.hxx
     )
   set(${project_name}_TEMPLATES
-    ${SOURCES}
+    ${TEMPLATES}
     ${${project_name}_TEMPLATES}
     )
 

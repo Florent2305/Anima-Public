@@ -26,10 +26,16 @@ set (cmake_args
   ${VTK_DEP_ARGS}
   )
 
+option(LATEST_ITK "Use latest ITK (default branch) instead of pinned release tag" OFF)
+
 set (location "")
 if (NOT DEFINED ${proj}_SRC_DIR)
-  set(tag v5.4.5)
-  set(location GIT_REPOSITORY ${GITHUB_PREFIX}InsightSoftwareConsortium/ITK.git GIT_TAG ${tag})
+  if (LATEST_ALL OR LATEST_ITK)
+    set(location GIT_REPOSITORY ${GITHUB_PREFIX}InsightSoftwareConsortium/ITK.git)
+  else()
+    set(tag v5.4.5)
+    set(location GIT_REPOSITORY ${GITHUB_PREFIX}InsightSoftwareConsortium/ITK.git GIT_TAG ${tag})
+  endif()
 endif()
 
 ## #############################################################################
@@ -50,7 +56,6 @@ ExternalProject_Add(${proj}
   CMAKE_GENERATOR ${cmake_gen}
   CMAKE_GENERATOR_PLATFORM ${CMAKE_GENERATOR_PLATFORM}
   CMAKE_ARGS ${cmake_args}
-  PATCH_COMMAND ${ITK_PATCH_COMMAND}
   BUILD_ALWAYS 1
   BINARY_DIR ${CMAKE_BINARY_DIR}/${proj}
   INSTALL_COMMAND ""
