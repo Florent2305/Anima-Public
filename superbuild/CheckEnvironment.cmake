@@ -8,13 +8,6 @@ set(HOME_PATH $ENV{HOME})
 ## Look for windows specific programs
 ## #############################################################################
 if (WIN32)
-  # GitBash
-  find_program(BASH_BIN NAMES git-bash bash PATHS "$ENV{ProgramFiles}/Git/")
-  if (NOT BASH_BIN) #TODO for future replace by Required into find_program
-    message(SEND_ERROR "You need to install GitBash and add it to the PATH environment variable.")
-  else()
-    mark_as_advanced(BASH_BIN)
-  endif()
   set(HOME_PATH $ENV{HOMEDRIVE}$ENV{HOMEPATH})
 endif()
 

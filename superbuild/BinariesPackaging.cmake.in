@@ -117,14 +117,27 @@ file(MAKE_DIRECTORY ${TMP_PACKAGING_DIR})
 
 if (NOT WIN32)
   foreach(binary_file ${BINARY_TOOLS_LIST})
-    file(COPY "@CMAKE_BINARY_DIR@/bin/${binary_file}" DESTINATION "${TMP_PACKAGING_DIR}")
+    if(EXISTS "@CMAKE_BINARY_DIR@/bin/${binary_file}")
+      file(COPY "@CMAKE_BINARY_DIR@/bin/${binary_file}" DESTINATION "${TMP_PACKAGING_DIR}")
+    endif()
   endforeach()
 
   execute_process(
-    WORKING_DIRECTORY @CMAKE_BINARY_DIR@
-    COMMAND zip -r Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@.zip Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@)
+    WORKING_DIRECTORY "@CMAKE_BINARY_DIR@"
+    COMMAND "@CMAKE_COMMAND@" -E tar "cf" "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@.zip" --format=zip "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@")
 else()
   foreach(binary_file ${BINARY_TOOLS_LIST})
-    file(COPY "@CMAKE_BINARY_DIR@/bin/Release/${binary_file}.exe" DESTINATION "${TMP_PACKAGING_DIR}")
+    if(EXISTS "@CMAKE_BINARY_DIR@/bin/Release/${binary_file}.exe")
+      file(COPY "@CMAKE_BINARY_DIR@/bin/Release/${binary_file}.exe" DESTINATION "${TMP_PACKAGING_DIR}")
+    endif()
   endforeach()
+
+  file(GLOB _anima_dlls "@CMAKE_BINARY_DIR@/lib/*.dll" "@CMAKE_BINARY_DIR@/bin/Release/*.dll")
+  foreach(_dll ${_anima_dlls})
+    file(COPY "${_dll}" DESTINATION "${TMP_PACKAGING_DIR}")
+  endforeach()
+
+  execute_process(
+    WORKING_DIRECTORY "@CMAKE_BINARY_DIR@"
+    COMMAND "@CMAKE_COMMAND@" -E tar "cf" "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@.zip" --format=zip "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@")
 endif()

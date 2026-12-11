@@ -70,7 +70,7 @@ function(GenerateOldExeNameCommand target oldName oldPath OutVar_LINK_COMMAND)
                  $<$<CONFIG:RelWithDebInfo>:${_outputDir_reldbg}/${target}${CMAKE_EXECUTABLE_SUFFIX}>)
 
     set(sourceDir ${_outputDir_release})
-				 
+         
   else()
     get_target_property(sourceFile ${target} RUNTIME_OUTPUT_DIRECTORY )
     set(sourceDir  "${sourceFile}")
@@ -104,9 +104,10 @@ function(GenerateOldExeNameCommand target oldName oldPath OutVar_LINK_COMMAND)
 
   #####################################################
   ## Write information files for pairing
+  file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/pairing")
   set(pairing_command "file(APPEND \"${sourceDir}/newToOld.csv\" \"${target};${oldName}\\n\")\nfile(APPEND \"${oldPath}/oldToNew.csv\" \"${oldName};${target}\\n\")\n")
 
-  file(WRITE ${CMAKE_SOURCE_DIR}/cmake/pairing/pairing_csv_${target}.cmake "${pairing_command}")
+  file(WRITE "${CMAKE_BINARY_DIR}/pairing/pairing_csv_${target}.cmake" "${pairing_command}")
 endfunction()
 
 
@@ -174,7 +175,7 @@ if(${OLD_NAME_COMPATIBILITY})
   set(PAIRING_CSV_COMMAND ${CMAKE_COMMAND}
                          -DNEW_TO_OLD_PATH:STRING=${_new_to_old_path}
                          -DOLD_TO_NEW_PATH:STRING=${OLD_NAME_PATH}
-                         -DPAIRING_DIR:STRING=${CMAKE_SOURCE_DIR}/cmake/pairing/
+                         -DPAIRING_DIR:STRING=${CMAKE_BINARY_DIR}/pairing/
                          -P
                          ${CMAKE_SOURCE_DIR}/cmake/pairing/pairing.cmake)
 

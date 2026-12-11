@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 cmake_policy(SET CMP0126 NEW)
 cmake_policy(SET CMP0048 NEW)
-project(ANIMA VERSION 4.2)
+project(ANIMA VERSION 4.2.0)
 
 ## #############################################################################
 ## Add additional cmake modules
@@ -50,18 +50,18 @@ include(set_exe_install_rules)
 include(set_lib_install_rules)
 include(GenerateOldExeName)
 
-################################################################################
-# Output directories
-################################################################################
+## #############################################################################
+## Output directories
+## #############################################################################
 
 set(LIBRARY_OUTPUT_PATH
   ${CMAKE_BINARY_DIR}/lib
   CACHE PATH "Single output directory for building all libraries."
   )
  
-################################################################################
-# Setup project
-################################################################################
+## #############################################################################
+## Setup project
+## #############################################################################
 
 option(BUILD_SHARED_LIBS
   "Build with shared libraries."
@@ -83,17 +83,17 @@ set(${PROJECT_NAME}_USE_FILE
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
-################################################################################
-# Find dependencies
-################################################################################
+## #############################################################################
+## Find dependencies
+## #############################################################################
 
 include(AnimaDependencies)
 include(AnimaModulesSetup)
 include(ITKLibs)
 
-################################################################################
-# Documentation
-################################################################################
+## #############################################################################
+## Documentation
+## #############################################################################
 
 # Create doxygen documentation
 option(BUILD_DOCUMENTATION OFF)
@@ -103,9 +103,9 @@ if(BUILD_DOCUMENTATION)
 endif()
 
 
-################################################################################
-# Setup use file
-################################################################################
+## #############################################################################
+## Setup use file
+## #############################################################################
 
 if(EXISTS ${CMAKE_SOURCE_DIR}/cmake/${PROJECT_NAME}Use.cmake.in)
   configure_file( ## Common use file
@@ -113,25 +113,37 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/cmake/${PROJECT_NAME}Use.cmake.in)
     ${${PROJECT_NAME}_BINARY_DIR}/${PROJECT_NAME}Use.cmake
     @ONLY IMMEDIATE
     )
-endif(EXISTS ${CMAKE_SOURCE_DIR}/cmake/${PROJECT_NAME}Use.cmake.in)
+endif()
 
 
-################################################################################
-# Setup Configuration files
-################################################################################
+## #############################################################################
+## Setup Configuration files
+## #############################################################################
 
 if(EXISTS ${CMAKE_SOURCE_DIR}/cmake/${PROJECT_NAME}Config.cmake.in)
+  include(CMakePackageConfigHelpers)
   configure_file( ## Build tree configure file
     ${CMAKE_SOURCE_DIR}/cmake/${PROJECT_NAME}Config.cmake.in
     ${${PROJECT_NAME}_BINARY_DIR}/${PROJECT_NAME}Config.cmake
     @ONLY IMMEDIATE
     )
-endif(EXISTS ${CMAKE_SOURCE_DIR}/cmake/${PROJECT_NAME}Config.cmake.in)
+  write_basic_package_version_file(
+    ${${PROJECT_NAME}_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+    )
+  install(FILES
+    ${${PROJECT_NAME}_BINARY_DIR}/${PROJECT_NAME}Config.cmake
+    ${${PROJECT_NAME}_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
+    ${${PROJECT_NAME}_BINARY_DIR}/${PROJECT_NAME}Use.cmake
+    DESTINATION lib/cmake/${PROJECT_NAME}
+    )
+endif()
 
 
-################################################################################
-# add_subdirectories
-################################################################################
+## #############################################################################
+## add_subdirectories
+## #############################################################################
 
 # remove lib prefix for all platforms
 set(CMAKE_SHARED_LIBRARY_PREFIX "")
@@ -142,5 +154,9 @@ add_subdirectory(AnimaLibs)
 add_subdirectory(AnimaMaths)
 if(BUILD_TOOLS)
   add_subdirectory(AnimaTools)
- endif()
+endif()
+if(BUILD_TESTING)
+  enable_testing()
+  add_subdirectory(AnimaTests)
+endif()
  

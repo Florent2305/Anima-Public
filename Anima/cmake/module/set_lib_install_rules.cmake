@@ -4,8 +4,8 @@ macro(set_lib_install_rules
 
 ################################################################################
 #
-# Usage: set_lib_install_rules(target)
-# set rules for the library designed by the target
+# Usage: set_lib_install_rules(project_name)
+# set rules for the library designed by project_name
 #
 ################################################################################
 

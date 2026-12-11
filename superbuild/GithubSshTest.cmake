@@ -7,26 +7,30 @@ set(GITHUB_SIGN "github.com ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAq2A7hRGmdnm9tUDb
 
 file(TO_CMAKE_PATH ${HOME_PATH} HOME_PATH)
 set(SSH_KNOWN_HOSTS_PATH ${HOME_PATH}/.ssh/known_hosts)
-file(STRINGS ${SSH_KNOWN_HOSTS_PATH} KNOWN_HOSTS REGEX github\\.com)
-list(LENGTH KNOWN_HOSTS N)
-set (INDEX 0)
+set(GITHUB_FOUND FALSE)
+if(EXISTS "${SSH_KNOWN_HOSTS_PATH}")
+  file(STRINGS "${SSH_KNOWN_HOSTS_PATH}" KNOWN_HOSTS REGEX github\\.com)
+  list(LENGTH KNOWN_HOSTS N)
+  set (INDEX 0)
 
-while(INDEX LESS N)
-  list(GET KNOWN_HOSTS ${INDEX} KNOWN_HOST)
-  string(STRIP ${KNOWN_HOST} KNOWN_HOST)
-  string(COMPARE EQUAL ${KNOWN_HOST} ${GITHUB_SIGN} GITHUB_FOUND)
-  if (GITHUB_FOUND)
-	  message(STATUS "Found Github's SSH signature in ${SSH_KNOWN_HOSTS_PATH}")
-	  break()
-  endif()
-  math(EXPR INDEX "${INDEX} + 1" )
-endwhile()
+  while(INDEX LESS N)
+    list(GET KNOWN_HOSTS ${INDEX} KNOWN_HOST)
+    string(STRIP "${KNOWN_HOST}" KNOWN_HOST)
+    string(COMPARE EQUAL "${KNOWN_HOST}" "${GITHUB_SIGN}" GITHUB_FOUND)
+    if (GITHUB_FOUND)
+      message(STATUS "Found Github's SSH signature in ${SSH_KNOWN_HOSTS_PATH}")
+      break()
+    endif()
+    math(EXPR INDEX "${INDEX} + 1" )
+  endwhile()
+endif()
 
-if ( NOT GITHUB_FOUND)
+if (NOT GITHUB_FOUND)
+  file(MAKE_DIRECTORY "${HOME_PATH}/.ssh")
   message(STATUS 
     "Could not find Github's SSH signature, appending to ${SSH_KNOWN_HOSTS_PATH}..." 
     )
-  file(APPEND ${SSH_KNOWN_HOSTS_PATH} "\n${GITHUB_SIGN}\n")
+  file(APPEND "${SSH_KNOWN_HOSTS_PATH}" "\n${GITHUB_SIGN}\n")
 endif()
 
 
@@ -48,15 +52,19 @@ execute_process(COMMAND ${SSH_BIN} -T git@github.com
 ## #############################################################################
 
 if (SSH_TEST_RESULT EQUAL 255) 
-  set(SSH_PUB_KEY ${HOME_PATH}/.ssh/id_rsa.pub)
-  if (NOT EXISTS ${SSH_PUB_KEY})
-	  message(FATAL_ERROR 
-	    "Could not find a public SSH key, you need to generate one." 
-	    )
+  if (EXISTS "${HOME_PATH}/.ssh/id_ed25519.pub")
+    set(SSH_PUB_KEY "${HOME_PATH}/.ssh/id_ed25519.pub")
   else()
-	  message(STATUS 
-	    "Found the user's public SSH key..." 
-	    )
+    set(SSH_PUB_KEY "${HOME_PATH}/.ssh/id_rsa.pub")
+  endif()
+  if (NOT EXISTS "${SSH_PUB_KEY}")
+    message(FATAL_ERROR
+      "Could not find a public SSH key, you need to generate one."
+      )
+  else()
+    message(STATUS
+      "Found the user's public SSH key..."
+      )
   endif()
 
   file(READ ${SSH_PUB_KEY} SSH_PUB_KEY_VALUE)

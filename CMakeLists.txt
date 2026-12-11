@@ -37,10 +37,6 @@ option(USE_GITHUB_SSH
   )
 mark_as_advanced(USE_GITHUB_SSH)
 
-if (USE_ANIMA_PRIVATE)
-  set(USE_GITHUB_SSH ON)
-endif()
-
 include(CheckEnvironment)
 # Deal with external dependencies
 
@@ -48,9 +44,8 @@ include(ExternalProject)
 include(ConfigureExternalProjectVariables)
 include(EP_GeneratePatchCommand)
 
-#Variables for dependencies and update custom, updated in external projects
+#Variables for dependencies, updated in external projects
 set(Anima_DEPS "")
-set(Update_Repositories "")
 
 # Boost
 option(USE_SYSTEM_BOOST "Use system installed Boost" OFF)

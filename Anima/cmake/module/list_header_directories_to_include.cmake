@@ -16,20 +16,20 @@ macro(list_header_directories_to_include
 ## #############################################################################
 
 foreach(headers_root ${ARGV})
-    file(GLOB_RECURSE
-	HEADERS
-        ${headers_root}/*.h
-        ${headers_root}/*.hpp
-        ${headers_root}/*.hxx
-    )
+  file(GLOB_RECURSE
+    HEADERS CONFIGURE_DEPENDS
+    ${headers_root}/*.h
+    ${headers_root}/*.hpp
+    ${headers_root}/*.hxx
+  )
 
-    foreach(headers_path ${HEADERS})
-        get_filename_component(dir_path ${headers_path} PATH)
-        set(${project_name}_INCLUDE_DIRS
-            ${dir_path}
-            ${${project_name}_INCLUDE_DIRS}
-        )
-    endforeach()
+  foreach(headers_path ${HEADERS})
+    get_filename_component(dir_path ${headers_path} PATH)
+    set(${project_name}_INCLUDE_DIRS
+      ${dir_path}
+      ${${project_name}_INCLUDE_DIRS}
+    )
+  endforeach()
 endforeach()
 
 list(REMOVE_DUPLICATES ${project_name}_INCLUDE_DIRS)
@@ -39,8 +39,8 @@ list(REMOVE_DUPLICATES ${project_name}_INCLUDE_DIRS)
 ## #############################################################################
 
 set(${project_name}_INCLUDE_DIRS
-    ${${project_name}_INCLUDE_DIRS}
-#    PARENT_SCOPE
-    )
+  ${${project_name}_INCLUDE_DIRS}
+#  PARENT_SCOPE
+  )
 
 endmacro()

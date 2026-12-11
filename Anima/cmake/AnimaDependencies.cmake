@@ -32,7 +32,7 @@ endif()
 
 # TinyXML2
 if (BUILD_MODULE_REGISTRATION OR BUILD_MODULE_DIFFUSION)
-	find_package(TinyXML2 REQUIRED)
+  find_package(TinyXML2 REQUIRED)
 endif()
 
 # VTK
@@ -64,6 +64,6 @@ if (BUILD_MODULE_REGISTRATION)
     find_package(RPI REQUIRED)
     if(RPI_FOUND)
       include(${RPI_USE_FILE})
-    endif(RPI_FOUND)
+    endif()
   endif()
 endif()

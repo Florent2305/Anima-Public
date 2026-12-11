@@ -1,11 +1,11 @@
-OPTION(BUILD_ALL_MODULES "Build all ANIMA modules" ON)
+option(BUILD_ALL_MODULES "Build all ANIMA modules" ON)
 
-OPTION(BUILD_MODULE_MATHS "Build ANIMA math-tools module" ON)
-OPTION(BUILD_MODULE_FILTERING "Build ANIMA filtering module" ON)
-OPTION(BUILD_MODULE_DIFFUSION "Build ANIMA diffusion module" ON)
-OPTION(BUILD_MODULE_REGISTRATION "Build ANIMA registration module" ON)
-OPTION(BUILD_MODULE_QUANTITATIVE_MRI "Build ANIMA quantitative MRI module" ON)
-OPTION(BUILD_MODULE_SEGMENTATION "Build ANIMA segmentation module" ON)
+option(BUILD_MODULE_MATHS "Build ANIMA math-tools module" ON)
+option(BUILD_MODULE_FILTERING "Build ANIMA filtering module" ON)
+option(BUILD_MODULE_DIFFUSION "Build ANIMA diffusion module" ON)
+option(BUILD_MODULE_REGISTRATION "Build ANIMA registration module" ON)
+option(BUILD_MODULE_QUANTITATIVE_MRI "Build ANIMA quantitative MRI module" ON)
+option(BUILD_MODULE_SEGMENTATION "Build ANIMA segmentation module" ON)
 
 # Cascading cases to make sure the right modules are indeed turned on
 

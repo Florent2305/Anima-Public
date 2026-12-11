@@ -5,7 +5,7 @@ macro(list_source_files
 
 ################################################################################
 #
-# Usage: list_source_files(project_name, directory1, directory2, directory3 ...)
+# Usage: list_source_files_recurse(project_name, directory1, directory2, directory3 ...)
 # parse all given directories to list header, source and template path-files
 # and them add it to ${project_name}_HEADERS/SOURCES/TEMPLATES.
 # a 4th varible is create, ${project_name}_CFILES to embed all the previous ones.
@@ -18,7 +18,7 @@ foreach(dir ${ARGV})
 ## List all headers and add them to {${project_name}_H
 ## #############################################################################
 
-  file(GLOB HEADERS
+  file(GLOB HEADERS CONFIGURE_DEPENDS
     ${dir}/*.h
     ${dir}/*.hpp
     )
@@ -32,7 +32,7 @@ foreach(dir ${ARGV})
 ## List all sources and add them to {${project_name}_SOURCES
 ## #############################################################################
 
-  file(GLOB SOURCES
+  file(GLOB SOURCES CONFIGURE_DEPENDS
     ${dir}/*.cxx
     ${dir}/*.cpp
     )
@@ -46,7 +46,7 @@ foreach(dir ${ARGV})
 ## List all templated files and add them to {${project_name}_TEMPLATE
 ## #############################################################################
 
-  file(GLOB TEMPLATES
+  file(GLOB TEMPLATES CONFIGURE_DEPENDS
     ${dir}/*.txx
     ${dir}/*.hxx
     )
@@ -100,7 +100,7 @@ macro(list_source_files_recurse
 
 ################################################################################
 #
-# Usage: list_source_files(project_name, directory1, directory2, directory3 ...)
+# Usage: list_source_files_recurse(project_name, directory1, directory2, directory3 ...)
 # parse all given directories to list header, source and template path-files
 # and them add it to ${project_name}_HEADERS/SOURCES/TEMPLATES.
 # a 4th varible is create, ${project_name}_CFILES to embed all the previous ones.
@@ -113,7 +113,7 @@ foreach(dir ${ARGV})
 ## List all headers and add them to {${project_name}_H
 ## #############################################################################
 
-  file(GLOB_RECURSE HEADERS
+  file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
     ${dir}/*.h
     ${dir}/*.hpp
     )
@@ -127,7 +127,7 @@ foreach(dir ${ARGV})
 ## List all sources and add them to {${project_name}_SOURCES
 ## #############################################################################
 
-  file(GLOB_RECURSE SOURCES
+  file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     ${dir}/*.cxx
     ${dir}/*.cpp
     )
@@ -141,7 +141,7 @@ foreach(dir ${ARGV})
 ## List all templated files and add them to {${project_name}_TEMPLATE
 ## #############################################################################
 
-  file(GLOB_RECURSE TEMPLATES
+  file(GLOB_RECURSE TEMPLATES CONFIGURE_DEPENDS
     ${dir}/*.txx
     ${dir}/*.hxx
     )
@@ -189,6 +189,14 @@ endmacro()
 
 
 macro(list_include_dirs project_name)
+
+################################################################################
+#
+# Usage: list_include_dirs(project_name)
+# Extract unique parent directories from ${project_name}_HEADERS and
+# ${project_name}_TEMPLATES into ${project_name}_INCLUDE_PATHS.
+#
+################################################################################
   
 foreach(header ${${project_name}_HEADERS})
   cmake_path(GET header PARENT_PATH header_path)

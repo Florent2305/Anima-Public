@@ -1,6 +1,7 @@
-################################################################################
-# Here go the add_subdirectories, no code should be at the root of the project
-################################################################################
+## #############################################################################
+## Here go the add_subdirectories, no code should be at the root of the project
+## Note: test subdirectories are currently disabled pending migration to Anima 4.x
+## #############################################################################
 
 #add_subdirectory(Diffusion)
 #add_subdirectory(Image)

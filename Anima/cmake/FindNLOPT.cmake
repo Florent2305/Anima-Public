@@ -7,27 +7,27 @@
 # NLOPT_LIBRARY       - Path where nlopt library file can be found
 #
 
-SET (NLOPT_FOUND FALSE)
+set (NLOPT_FOUND FALSE)
 
-FIND_PATH(NLOPT_INCLUDE_DIR nlopt.hpp
+find_path(NLOPT_INCLUDE_DIR nlopt.hpp
   /usr/include
   /usr/local/include
 )
 
-FIND_PATH(NLOPT_SECONDARY_INCLUDE_DIR nlopt.h
+find_path(NLOPT_SECONDARY_INCLUDE_DIR nlopt.h
   /usr/include
   /usr/local/include
 )
 
 set(NLOPT_LIBRARY_DIR "" CACHE PATH "NLOPT library folder")
 
-FIND_LIBRARY(NLOPT_LIBRARY NAMES nlopt libnlopt
+find_library(NLOPT_LIBRARY NAMES nlopt libnlopt
   HINTS "${NLOPT_LIBRARY_DIR}" "${NLOPT_LIBRARY_DIR}/Release" "${NLOPT_LIBRARY_DIR}/Debug"
 )
 
 mark_as_advanced(NLOPT_LIBRARY)
 
-IF( EXISTS "${NLOPT_INCLUDE_DIR}" AND EXISTS "${NLOPT_SECONDARY_INCLUDE_DIR}" AND EXISTS "${NLOPT_LIBRARY}" )
+if( EXISTS "${NLOPT_INCLUDE_DIR}" AND EXISTS "${NLOPT_SECONDARY_INCLUDE_DIR}" AND EXISTS "${NLOPT_LIBRARY}" )
   set(NLOPT_FOUND TRUE)
 else()
   message(FATAL_ERROR "NLOPT not found")

@@ -1,25 +1,25 @@
-# Try to find the gmm library
+# Try to find the TCLAP library
 # Once done this will define
 #
-# TCLAP_FOUND         - system has gmm and it can be used
+# TCLAP_FOUND         - system has TCLAP and it can be used
 # TCLAP_INCLUDE_DIR   - directory where the header file can be found
 #
 
-SET (TCLAP_FOUND FALSE)
+set (TCLAP_FOUND FALSE)
 
-IF(EXISTS "${TCLAP_INCLUDE_DIR}")  # already found
+if(EXISTS "${TCLAP_INCLUDE_DIR}")  # already found
 
-  IF( TCLAP_INCLUDE_DIR )
-    SET(TCLAP_FOUND TRUE)
-  ENDIF( TCLAP_INCLUDE_DIR )
+  if( TCLAP_INCLUDE_DIR )
+    set(TCLAP_FOUND TRUE)
+  endif()
 
-ELSE()
-  FIND_PATH(TCLAP_INCLUDE_DIR tclap/CmdLine.h
+else()
+  find_path(TCLAP_INCLUDE_DIR tclap/CmdLine.h
   /usr/include /opt/local/include
   )
 
-  IF( TCLAP_INCLUDE_DIR )
-    SET(TCLAP_FOUND TRUE)
-  ENDIF( TCLAP_INCLUDE_DIR )
+  if( TCLAP_INCLUDE_DIR )
+    set(TCLAP_FOUND TRUE)
+  endif()
 
-ENDIF()
+endif()
