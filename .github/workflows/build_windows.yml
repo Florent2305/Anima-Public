@@ -1,0 +1,91 @@
+name: Windows build
+
+on:
+  workflow_call:
+    inputs:
+      build_type:
+        description: 'CMake build type (Release, Debug, RelWithDebInfo, MinSizeRel)'
+        type: string
+        default: 'Release'
+      shared_libs:
+        description: 'Build shared libraries (BUILD_SHARED_LIBS)'
+        type: boolean
+        default: true
+      latest_deps:
+        description: 'Build against latest upstream dependency branches (LATEST_ALL=ON)'
+        type: boolean
+        default: false
+      pack_binaries:
+        description: 'Run pack-binaries and upload artifact'
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'CMake build type'
+        type: string
+        default: 'Release'
+      shared_libs:
+        description: 'Build shared libraries (BUILD_SHARED_LIBS)'
+        type: boolean
+        default: true
+      latest_deps:
+        description: 'Build against latest upstream dependency branches (LATEST_ALL=ON)'
+        type: boolean
+        default: false
+      pack_binaries:
+        description: 'Run pack-binaries and upload artifact'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  BUILD_TYPE: ${{ inputs.build_type || 'Release' }}
+  SHARED_LIBS_FLAG: ${{ inputs.shared_libs == true && 'ON' || 'OFF' }}
+  LATEST_ALL_FLAG: ${{ inputs.latest_deps == true && 'ON' || 'OFF' }}
+  CMAKE_BUILD_PARALLEL_LEVEL: 4
+
+jobs:
+  build:
+    name: Windows (${{ inputs.shared_libs == true && 'Shared' || 'Static' }})
+    runs-on: windows-latest
+    timeout-minutes: 240
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: |
+          cmake -S "${{ github.workspace }}" -B "${{ github.workspace }}/build" `
+            -DBUILD_SHARED_LIBS:BOOL=${{ env.SHARED_LIBS_FLAG }} `
+            -DBUILD_ANIMA_TESTING:BOOL=OFF `
+            -DLATEST_ALL:BOOL=${{ env.LATEST_ALL_FLAG }}
+
+      - name: Build
+        run: cmake --build "${{ github.workspace }}/build" --config "${{ env.BUILD_TYPE }}" --parallel
+
+      - name: Pack binaries
+        if: inputs.pack_binaries == true
+        run: cmake --build "${{ github.workspace }}/build" --config "${{ env.BUILD_TYPE }}" --target pack-binaries
+
+      - name: Smoke test packaged binary (clean PATH)
+        if: inputs.pack_binaries == true
+        run: |
+          $pkgDir = Get-ChildItem "${{ github.workspace }}\build\Anima-Binaries-*" -Directory | Select-Object -First 1
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          & "$($pkgDir.FullName)\animaFibersApplyTransformSerie.exe" --help | Select-Object -First 10
+
+      - name: Rename archive with OS suffix
+        if: inputs.pack_binaries == true
+        run: |
+          $archive = Get-ChildItem "${{ github.workspace }}\build\Anima-Binaries-*.zip" | Select-Object -First 1
+          Move-Item $archive.FullName "${{ github.workspace }}\build\Anima-Binaries-${{ github.ref_name }}-Windows.zip"
+
+      - name: Upload packaged artifact
+        if: inputs.pack_binaries == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: Anima-Binaries-Windows
+          path: ${{ github.workspace }}/build/Anima-Binaries-${{ github.ref_name }}-Windows.zip

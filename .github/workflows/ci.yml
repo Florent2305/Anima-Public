@@ -1,39 +1,68 @@
-name: Ubuntu PR build
+name: CI Build
 
 on:
+  push:
+    branches: [ master ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch:
+    inputs:
+      latest_deps:
+        description: 'Build against latest upstream dependency branches (LATEST_ALL=ON)'
+        type: boolean
+        default: false
+      pack_binaries:
+        description: 'Also run pack-binaries and upload artifacts'
+        type: boolean
+        default: false
 
-env:
-  # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
-  BUILD_TYPE: Release
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    # The CMake configure and build commands are platform agnostic and should work equally well on Windows or Mac.
-    # You can convert this to a matrix build if you need cross-platform coverage.
-    # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
+  cmake-style:
+    name: CMake style check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
-    - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
-    - name: Check CMake style (no tabs)
-      run: |
-        if grep -rn $'\t' --include="CMakeLists.txt" --include="*.cmake" --include="*.cmake.in" \
-          --exclude-dir="External-Projects" --exclude-dir="AnimaTools" .; then
-          echo "Error: tab characters found in CMake files (see .editorconfig)"
-          exit 1
-        fi
+      - name: Check CMake style (no tabs)
+        run: |
+          if grep -rn $'\t' --include="CMakeLists.txt" --include="*.cmake" --include="*.cmake.in" \
+            --exclude-dir="External-Projects" --exclude-dir="AnimaTools" .; then
+            echo "Error: tab characters found in CMake files (see .editorconfig)"
+            exit 1
+          fi
 
-    - name: Update APT
-      run: sudo apt-get update
-      
-    - name: Install opengl
-      run: sudo apt-get -y install libgl1-mesa-dev
+  linux:
+    name: Linux
+    uses: ./.github/workflows/build_linux.yml
+    with:
+      build_type: Release
+      shared_libs: false
+      latest_deps: ${{ inputs.latest_deps == true }}
+      pack_binaries: ${{ inputs.pack_binaries == true }}
 
-    - name: Configure CMake
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DBUILD_SHARED_LIBS:BOOL=OFF -DBUILD_ANIMA_TESTING:BOOL=ON
+  macos:
+    name: macOS
+    uses: ./.github/workflows/build_macos.yml
+    with:
+      build_type: Release
+      shared_libs: false
+      latest_deps: ${{ inputs.latest_deps == true }}
+      pack_binaries: ${{ inputs.pack_binaries == true }}
 
-    - name: Build
-      run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}      
+  windows:
+    name: Windows
+    uses: ./.github/workflows/build_windows.yml
+    with:
+      build_type: Release
+      shared_libs: true
+      latest_deps: ${{ inputs.latest_deps == true }}
+      pack_binaries: ${{ inputs.pack_binaries == true }}

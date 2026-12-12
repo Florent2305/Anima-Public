@@ -1,0 +1,39 @@
+name: Weekly Latest Dependencies Watch
+
+on:
+  schedule:
+    # Run every Monday at 03:00 UTC to detect upstream API breaks early
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-latest-deps
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (LATEST_ALL=ON)
+    uses: ./.github/workflows/build_linux.yml
+    with:
+      build_type: Release
+      shared_libs: false
+      latest_deps: true
+
+  macos:
+    name: macOS (LATEST_ALL=ON)
+    uses: ./.github/workflows/build_macos.yml
+    with:
+      build_type: Release
+      shared_libs: false
+      latest_deps: true
+
+  windows:
+    name: Windows (LATEST_ALL=ON)
+    uses: ./.github/workflows/build_windows.yml
+    with:
+      build_type: Release
+      shared_libs: true
+      latest_deps: true

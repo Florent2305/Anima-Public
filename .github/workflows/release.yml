@@ -1,0 +1,57 @@
+name: Release Binaries
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    name: Package Linux
+    uses: ./.github/workflows/build_linux.yml
+    with:
+      build_type: Release
+      shared_libs: false
+      latest_deps: false
+      pack_binaries: true
+
+  macos:
+    name: Package macOS
+    uses: ./.github/workflows/build_macos.yml
+    with:
+      build_type: Release
+      shared_libs: false
+      latest_deps: false
+      pack_binaries: true
+
+  windows:
+    name: Package Windows
+    uses: ./.github/workflows/build_windows.yml
+    with:
+      build_type: Release
+      shared_libs: true
+      latest_deps: false
+      pack_binaries: true
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [ linux, macos, windows ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Download packaged artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Anima-Binaries-*.zip

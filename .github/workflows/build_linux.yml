@@ -1,31 +1,117 @@
-name: Ubuntu all build
+name: Linux build
 
 on:
-  push:
-    branches: [ master ]
+  workflow_call:
+    inputs:
+      build_type:
+        description: 'CMake build type (Release, Debug, RelWithDebInfo, MinSizeRel)'
+        type: string
+        default: 'Release'
+      shared_libs:
+        description: 'Build shared libraries (BUILD_SHARED_LIBS)'
+        type: boolean
+        default: false
+      latest_deps:
+        description: 'Build against latest upstream dependency branches (LATEST_ALL=ON)'
+        type: boolean
+        default: false
+      pack_binaries:
+        description: 'Run pack-binaries and upload artifact'
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'CMake build type'
+        type: string
+        default: 'Release'
+      shared_libs:
+        description: 'Build shared libraries (BUILD_SHARED_LIBS)'
+        type: boolean
+        default: false
+      latest_deps:
+        description: 'Build against latest upstream dependency branches (LATEST_ALL=ON)'
+        type: boolean
+        default: false
+      pack_binaries:
+        description: 'Run pack-binaries and upload artifact'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 env:
-  # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
-  BUILD_TYPE: Release
+  BUILD_TYPE: ${{ inputs.build_type || 'Release' }}
+  SHARED_LIBS_FLAG: ${{ inputs.shared_libs == true && 'ON' || 'OFF' }}
+  LATEST_ALL_FLAG: ${{ inputs.latest_deps == true && 'ON' || 'OFF' }}
+  CMAKE_BUILD_PARALLEL_LEVEL: 4
 
 jobs:
   build:
-    # The CMake configure and build commands are platform agnostic and should work equally well on Windows or Mac.
-    # You can convert this to a matrix build if you need cross-platform coverage.
-    # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
+    name: Ubuntu (${{ inputs.shared_libs == true && 'Shared' || 'Static' }})
     runs-on: ubuntu-latest
+    timeout-minutes: 240
 
     steps:
-    - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
-    - name: Update APT
-      run: sudo apt-get update
-      
-    - name: Install opengl
-      run: sudo apt-get -y install libgl1-mesa-dev
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev ninja-build ccache
 
-    - name: Configure CMake
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DBUILD_SHARED_LIBS:BOOL=OFF -DBUILD_ANIMA_TESTING:BOOL=ON
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: Linux-ccache-${{ env.LATEST_ALL_FLAG }}-${{ hashFiles('superbuild/*.cmake') }}-${{ github.sha }}
+          restore-keys: |
+            Linux-ccache-${{ env.LATEST_ALL_FLAG }}-${{ hashFiles('superbuild/*.cmake') }}-
+            Linux-ccache-${{ env.LATEST_ALL_FLAG }}-
+            Linux-ccache-
 
-    - name: Build
-      run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}      
+      - name: Configure ccache
+        run: |
+          ccache --max-size=2G
+          ccache --zero-stats
+
+      - name: Configure CMake
+        run: |
+          cmake -S "${{ github.workspace }}" -B "${{ github.workspace }}/build" \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE="${{ env.BUILD_TYPE }}" \
+            -DBUILD_SHARED_LIBS:BOOL="${{ env.SHARED_LIBS_FLAG }}" \
+            -DBUILD_ANIMA_TESTING:BOOL=OFF \
+            -DLATEST_ALL:BOOL="${{ env.LATEST_ALL_FLAG }}" \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        run: cmake --build "${{ github.workspace }}/build" --config "${{ env.BUILD_TYPE }}" --parallel
+
+      - name: Show ccache statistics
+        run: ccache --show-stats
+
+      - name: Pack binaries
+        if: inputs.pack_binaries == true
+        run: cmake --build "${{ github.workspace }}/build" --config "${{ env.BUILD_TYPE }}" --target pack-binaries
+
+      - name: Smoke test packaged binary
+        if: inputs.pack_binaries == true
+        run: |
+          pkg_dir=$(ls -d "${{ github.workspace }}/build"/Anima-Binaries-* | grep -v '\.zip$' | head -n 1)
+          LD_LIBRARY_PATH="${pkg_dir}/lib" "${pkg_dir}/animaFibersApplyTransformSerie" --help | head -n 10
+
+      - name: Rename archive with OS suffix
+        if: inputs.pack_binaries == true
+        run: |
+          archive=$(ls "${{ github.workspace }}/build"/Anima-Binaries-*.zip | head -n 1)
+          mv "$archive" "${{ github.workspace }}/build/Anima-Binaries-${{ github.ref_name }}-Linux.zip"
+
+      - name: Upload packaged artifact
+        if: inputs.pack_binaries == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: Anima-Binaries-Linux
+          path: ${{ github.workspace }}/build/Anima-Binaries-${{ github.ref_name }}-Linux.zip
