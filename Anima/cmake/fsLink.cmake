@@ -32,13 +32,17 @@ else()
 endif()
 
 if(NOT DEFINED SYMBOLIC)
-  set(SYMBOLIC "")
-else()
-  if(SYMBOLIC)
-    set(SYMBOLIC "SYMBOLIC")
+  if(WIN32)
+    set(SYMBOLIC "") # Default to hard links on Windows
   else()
-    set(SYMBOLIC "")
+    set(SYMBOLIC "SYMBOLIC") # Default to symbolic links on Unix-like systems
   endif()
+elseif("${SYMBOLIC}" STREQUAL "")
+  set(SYMBOLIC "")
+elseif(SYMBOLIC)
+  set(SYMBOLIC "SYMBOLIC")
+else()
+  set(SYMBOLIC "")
 endif()
 
 
@@ -46,41 +50,46 @@ endif()
 ## 2. Check if PATH_DESTINATION is a directory or a file
 ## #############################################################################
 if(EXISTS "${PATH_DESTINATION}")
-  if(IS_DIRECTORY ${PATH_DESTINATION})
-  set(DEST_PATH_BASE ${PATH_DESTINATION})
-  set(DEST_FILE_NAME "")
+  if(IS_DIRECTORY "${PATH_DESTINATION}")
+    set(DEST_PATH_BASE "${PATH_DESTINATION}")
+    set(DEST_FILE_NAME "")
   else()
-  file(REMOVE ${PATH_DESTINATION})
+    file(REMOVE "${PATH_DESTINATION}")
     cmake_path(GET PATH_DESTINATION PARENT_PATH DEST_PATH_BASE)
     cmake_path(GET PATH_DESTINATION FILENAME DEST_FILE_NAME)
   endif()
 else()
   cmake_path(GET PATH_DESTINATION PARENT_PATH DEST_PATH_BASE)
-  cmake_path(GET PATH_DESTINATION FILENAME    DEST_FILE_NAME)
+  cmake_path(GET PATH_DESTINATION FILENAME DEST_FILE_NAME)
 endif()
+
+file(MAKE_DIRECTORY "${DEST_PATH_BASE}")
 
 
 ## #############################################################################
 ## 3. Create links
 ## #############################################################################
 foreach(MATCH_PATERN ${SRC_PATERNS})
-  file(GLOB MATCH_FILES LIST_DIRECTORIES false ${MATCH_PATERN})
+  file(GLOB MATCH_FILES LIST_DIRECTORIES false "${MATCH_PATERN}")
 
-  foreach(FILE_TO_LINK ${MATCH_FILES})  
+  foreach(FILE_TO_LINK ${MATCH_FILES})
     cmake_path(GET FILE_TO_LINK FILENAME FILE_NAME)
     cmake_path(GET FILE_TO_LINK PARENT_PATH PATH_FILE)
-  
+
     if("${DEST_FILE_NAME}" STREQUAL "")
-        set(DEST_PATH "${DEST_PATH_BASE}/${FILE_NAME}")
+      set(DEST_PATH "${DEST_PATH_BASE}/${FILE_NAME}")
     else()
-        set(DEST_PATH "${DEST_PATH_BASE}/${DEST_FILE_NAME}")
+      set(DEST_PATH "${DEST_PATH_BASE}/${DEST_FILE_NAME}")
     endif()
 
-    if(EXISTS ${DEST_PATH})
+    if(EXISTS "${DEST_PATH}")
       file(REMOVE "${DEST_PATH}")
-  endif()
+    endif()
 
-  file(CREATE_LINK ${FILE_TO_LINK} ${DEST_PATH} RESULT RES ${COPY_ON_ERROR} ${SYMBOLIC})
+    file(CREATE_LINK "${FILE_TO_LINK}" "${DEST_PATH}" RESULT RES ${COPY_ON_ERROR} ${SYMBOLIC})
+    if(NOT "${RES}" STREQUAL "0")
+      message(WARNING "fsLink.cmake: failed to create link '${DEST_PATH}' -> '${FILE_TO_LINK}': ${RES}")
+    endif()
   endforeach()
 
 endforeach()

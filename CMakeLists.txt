@@ -129,6 +129,13 @@ endif()
 
 include(Anima)
 
+set(ANIMA_DUMPBIN_EXECUTABLE "")
+if(MSVC)
+  get_filename_component(_msvc_bin_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
+  find_program(ANIMA_DUMPBIN_EXECUTABLE NAMES dumpbin HINTS "${_msvc_bin_dir}")
+  mark_as_advanced(ANIMA_DUMPBIN_EXECUTABLE)
+endif()
+
 configure_file(${CMAKE_SOURCE_DIR}/superbuild/BinariesPackaging.cmake.in
   ${CMAKE_BINARY_DIR}/BinariesPackaging.cmake
   @ONLY IMMEDIATE)

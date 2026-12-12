@@ -112,53 +112,147 @@ set(BINARY_TOOLS_LIST
   animaVectorizeImages
   )
 
+if(POLICY CMP0207)
+  cmake_policy(SET CMP0207 NEW)
+endif()
+
 set(TMP_PACKAGING_DIR "@CMAKE_BINARY_DIR@/Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@")
-file(MAKE_DIRECTORY ${TMP_PACKAGING_DIR})
+file(REMOVE_RECURSE "${TMP_PACKAGING_DIR}")
+file(MAKE_DIRECTORY "${TMP_PACKAGING_DIR}")
+
+set(_packaged_exes "")
+set(_packaged_libs "")
 
 if (NOT WIN32)
   file(GLOB _anima_bins "@CMAKE_BINARY_DIR@/Anima/bin/*")
   foreach(_bin ${_anima_bins})
     if(NOT IS_DIRECTORY "${_bin}")
       file(COPY "${_bin}" DESTINATION "${TMP_PACKAGING_DIR}")
+      list(APPEND _packaged_exes "${_bin}")
     endif()
   endforeach()
 
-  foreach(binary_file ${BINARY_TOOLS_LIST})
-    if(EXISTS "@CMAKE_BINARY_DIR@/Anima/compatibility/${binary_file}")
-      file(COPY "@CMAKE_BINARY_DIR@/Anima/compatibility/${binary_file}" DESTINATION "${TMP_PACKAGING_DIR}")
-    elseif(EXISTS "@CMAKE_BINARY_DIR@/bin/${binary_file}")
-      file(COPY "@CMAKE_BINARY_DIR@/bin/${binary_file}" DESTINATION "${TMP_PACKAGING_DIR}")
+  file(GLOB _anima_compat_bins "@CMAKE_BINARY_DIR@/Anima/compatibility/*")
+  foreach(_cbin ${_anima_compat_bins})
+    if(NOT IS_DIRECTORY "${_cbin}" AND NOT "${_cbin}" MATCHES "\\.csv$")
+      file(COPY "${_cbin}" DESTINATION "${TMP_PACKAGING_DIR}")
     endif()
   endforeach()
 
-  execute_process(
-    WORKING_DIRECTORY "@CMAKE_BINARY_DIR@"
-    COMMAND "@CMAKE_COMMAND@" -E tar "cf" "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@.zip" --format=zip "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@")
+  if(@BUILD_SHARED_LIBS@)
+    set(_lib_dest "${TMP_PACKAGING_DIR}/lib")
+    file(MAKE_DIRECTORY "${_lib_dest}")
+
+    file(GLOB _anima_shared_libs
+      "@CMAKE_BINARY_DIR@/lib/*.so*"
+      "@CMAKE_BINARY_DIR@/lib/*.dylib"
+      "@CMAKE_BINARY_DIR@/Anima/lib/*.so*"
+      "@CMAKE_BINARY_DIR@/Anima/lib/*.dylib"
+    )
+    foreach(_lib ${_anima_shared_libs})
+      file(COPY "${_lib}" DESTINATION "${_lib_dest}" FOLLOW_SYMLINK_CHAIN)
+      list(APPEND _packaged_libs "${_lib}")
+    endforeach()
+  endif()
 else()
   file(GLOB _anima_exes "@CMAKE_BINARY_DIR@/Anima/bin/Release/*.exe")
   foreach(_exe ${_anima_exes})
     file(COPY "${_exe}" DESTINATION "${TMP_PACKAGING_DIR}")
+    list(APPEND _packaged_exes "${_exe}")
   endforeach()
 
-  foreach(binary_file ${BINARY_TOOLS_LIST})
-    if(EXISTS "@CMAKE_BINARY_DIR@/Anima/compatibility/${binary_file}.exe")
-      file(COPY "@CMAKE_BINARY_DIR@/Anima/compatibility/${binary_file}.exe" DESTINATION "${TMP_PACKAGING_DIR}")
-    elseif(EXISTS "@CMAKE_BINARY_DIR@/bin/Release/${binary_file}.exe")
-      file(COPY "@CMAKE_BINARY_DIR@/bin/Release/${binary_file}.exe" DESTINATION "${TMP_PACKAGING_DIR}")
+  file(GLOB _anima_compat_exes "@CMAKE_BINARY_DIR@/Anima/compatibility/*.exe")
+  foreach(_cexe ${_anima_compat_exes})
+    file(COPY "${_cexe}" DESTINATION "${TMP_PACKAGING_DIR}")
+  endforeach()
+
+  if(@BUILD_SHARED_LIBS@)
+    set(_lib_dest "${TMP_PACKAGING_DIR}")
+
+    file(GLOB _anima_dlls
+      "@CMAKE_BINARY_DIR@/lib/Release/*.dll"
+      "@CMAKE_BINARY_DIR@/lib/*.dll"
+      "@CMAKE_BINARY_DIR@/Anima/bin/Release/*.dll"
+      "@CMAKE_BINARY_DIR@/bin/Release/*.dll"
+    )
+    foreach(_dll ${_anima_dlls})
+      file(COPY "${_dll}" DESTINATION "${_lib_dest}")
+      list(APPEND _packaged_libs "${_dll}")
+    endforeach()
+  endif()
+endif()
+
+# Collect third-party runtime shared libraries (ITK, VTK, RPI, TinyXML2, NLOPT, etc.)
+if(@BUILD_SHARED_LIBS@ AND (_packaged_exes OR _packaged_libs))
+  set(_candidate_dep_dirs
+    "@CMAKE_BINARY_DIR@/lib/Release"
+    "@CMAKE_BINARY_DIR@/lib"
+    "@ITK_BUILD_DIR@/bin/Release"
+    "@ITK_BUILD_DIR@/bin"
+    "@ITK_BUILD_DIR@/lib/Release"
+    "@ITK_BUILD_DIR@/lib"
+    "@VTK_BUILD_DIR@/bin/Release"
+    "@VTK_BUILD_DIR@/bin"
+    "@VTK_BUILD_DIR@/lib/Release"
+    "@VTK_BUILD_DIR@/lib"
+    "@RPI_BUILD_DIR@/bin/Release"
+    "@RPI_BUILD_DIR@/bin"
+    "@RPI_BUILD_DIR@/lib/Release"
+    "@RPI_BUILD_DIR@/lib"
+    "@TinyXML2_BUILD_DIR@/Release"
+    "@TinyXML2_BUILD_DIR@"
+    "@NLOPT_BUILD_DIR@/Release"
+    "@NLOPT_BUILD_DIR@"
+  )
+
+  set(_existing_dep_dirs "")
+  foreach(_d ${_candidate_dep_dirs})
+    if(NOT "${_d}" STREQUAL "" AND EXISTS "${_d}" AND IS_DIRECTORY "${_d}")
+      list(APPEND _existing_dep_dirs "${_d}")
     endif()
   endforeach()
+  list(REMOVE_DUPLICATES _existing_dep_dirs)
 
-  file(GLOB _anima_dlls
-    "@CMAKE_BINARY_DIR@/lib/Release/*.dll"
-    "@CMAKE_BINARY_DIR@/lib/*.dll"
-    "@CMAKE_BINARY_DIR@/Anima/bin/Release/*.dll"
-    "@CMAKE_BINARY_DIR@/bin/Release/*.dll"
+  if(WIN32)
+    set(CMAKE_GET_RUNTIME_DEPENDENCIES_PLATFORM "windows+pe")
+    if(EXISTS "@ANIMA_DUMPBIN_EXECUTABLE@")
+      set(CMAKE_GET_RUNTIME_DEPENDENCIES_TOOL "dumpbin")
+      set(CMAKE_GET_RUNTIME_DEPENDENCIES_COMMAND "@ANIMA_DUMPBIN_EXECUTABLE@")
+    endif()
+  elseif(APPLE)
+    set(CMAKE_GET_RUNTIME_DEPENDENCIES_PLATFORM "macos+macho")
+  else()
+    set(CMAKE_GET_RUNTIME_DEPENDENCIES_PLATFORM "linux+elf")
+  endif()
+
+  file(GET_RUNTIME_DEPENDENCIES
+    EXECUTABLES ${_packaged_exes}
+    LIBRARIES ${_packaged_libs}
+    RESOLVED_DEPENDENCIES_VAR _resolved_deps
+    UNRESOLVED_DEPENDENCIES_VAR _unresolved_deps
+    DIRECTORIES ${_existing_dep_dirs}
+    PRE_EXCLUDE_REGEXES
+      "^api-ms-.*"
+      "^ext-ms-.*"
+      "^hvsifiletrust\\.dll$"
+      "^pdmutilities\\.dll$"
+    POST_EXCLUDE_REGEXES
+      ".*[Ss][Yy][Ss][Tt][Ee][Mm]32/.*\\.[Dd][Ll][Ll]$"
+      ".*[Ww][Ii][Nn][Dd][Oo][Ww][Ss]/.*"
+      "^/lib.*"
+      "^/usr/lib.*"
+      "^/System/.*"
   )
-  foreach(_dll ${_anima_dlls})
-    file(COPY "${_dll}" DESTINATION "${TMP_PACKAGING_DIR}")
+
+  foreach(_dep ${_resolved_deps})
+    file(COPY "${_dep}" DESTINATION "${_lib_dest}" FOLLOW_SYMLINK_CHAIN)
   endforeach()
 
-  execute_process(
-    WORKING_DIRECTORY "@CMAKE_BINARY_DIR@"
-    COMMAND "@CMAKE_COMMAND@" -E tar "cf" "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@.zip" --format=zip "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@")
+  if(_unresolved_deps)
+    message(STATUS "BinariesPackaging: unresolved runtime dependencies (usually system libs): ${_unresolved_deps}")
+  endif()
 endif()
+
+execute_process(
+  WORKING_DIRECTORY "@CMAKE_BINARY_DIR@"
+  COMMAND "@CMAKE_COMMAND@" -E tar "cf" "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@.zip" --format=zip "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@")

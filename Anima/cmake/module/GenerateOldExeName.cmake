@@ -58,23 +58,12 @@ function(GenerateOldExeNameCommand target oldName oldPath OutVar_LINK_COMMAND)
   ## Determine sourceFile variable value
   get_property(GENERATOR_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 
+  set(sourceFile "$<TARGET_FILE:${target}>")
+
   if(${GENERATOR_MULTI_CONFIG})
-    get_target_property(_outputDir_debug ${target} RUNTIME_OUTPUT_DIRECTORY_DEBUG           )
-    get_target_property(_outputDir_release ${target} RUNTIME_OUTPUT_DIRECTORY_RELEASE       )
-    get_target_property(_outputDir_minsize ${target} RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL    )
-    get_target_property(_outputDir_reldbg ${target} RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO )
-
-    set(sourceFile $<$<CONFIG:debug>:${_outputDir_debug}/${target}${CMAKE_EXECUTABLE_SUFFIX}>
-                 $<$<CONFIG:release>:${_outputDir_release}/${target}${CMAKE_EXECUTABLE_SUFFIX}>
-                 $<$<CONFIG:MinSizeRel>:${_outputDir_minsize}/${target}${CMAKE_EXECUTABLE_SUFFIX}>
-                 $<$<CONFIG:RelWithDebInfo>:${_outputDir_reldbg}/${target}${CMAKE_EXECUTABLE_SUFFIX}>)
-
-    set(sourceDir ${_outputDir_release})
-         
+    get_target_property(sourceDir ${target} RUNTIME_OUTPUT_DIRECTORY_RELEASE)
   else()
-    get_target_property(sourceFile ${target} RUNTIME_OUTPUT_DIRECTORY )
-    set(sourceDir  "${sourceFile}")
-    set(sourceFile "${sourceFile}/${target}${CMAKE_EXECUTABLE_SUFFIX}")
+    get_target_property(sourceDir ${target} RUNTIME_OUTPUT_DIRECTORY)
   endif()
 
   #####################################################
@@ -83,7 +72,7 @@ function(GenerateOldExeNameCommand target oldName oldPath OutVar_LINK_COMMAND)
 
   #####################################################
   ## Determine SYMBOLIC variable value
-  if(${OLD_NAME_LINK_TYPE})
+  if(OLD_NAME_LINK_TYPE)
     set(SYMBOLIC "SYMBOLIC") # Use symbolic links
   else()
     set(SYMBOLIC "") # Use hard links
@@ -92,11 +81,11 @@ function(GenerateOldExeNameCommand target oldName oldPath OutVar_LINK_COMMAND)
   #####################################################
   ## Build OLD_NAME_LINK_COMMAND variable
   set(OLD_NAME_LINK_COMMAND ${CMAKE_COMMAND}
-                           -DSRC_PATERNS:STRING=${sourceFile}
-                           -DPATH_DESTINATION:STRING=${linkDest}
-                           -DSYMBOLIC:STRING="${SYMBOLIC}"
+                           "-DSRC_PATERNS:STRING=${sourceFile}"
+                           "-DPATH_DESTINATION:STRING=${linkDest}"
+                           "-DSYMBOLIC:STRING=${SYMBOLIC}"
                            -P
-                           ${CMAKE_SOURCE_DIR}/cmake/fsLink.cmake)
+                           "${CMAKE_SOURCE_DIR}/cmake/fsLink.cmake")
 
   #####################################################
   ## Up OLD_NAME_LINK_COMMAND to parent scope
