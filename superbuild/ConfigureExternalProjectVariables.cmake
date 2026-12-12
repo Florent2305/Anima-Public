@@ -22,6 +22,29 @@ if (UNIX AND NOT BUILD_SHARED_LIBS AND "${CMAKE_SYSTEM_PROCESSOR}" MATCHES 64)
   set (cxx_flags "${cxx_flags} -fPIC")
 endif()
 
+set(_msvc_ep_cache_args "")
+if (MSVC AND ANIMA_ENABLE_MSVC_PARALLEL_BUILD)
+  if (ANIMA_MSVC_EMBEDDED_DEBUG_INFO)
+    list(APPEND _msvc_ep_cache_args
+      -DCMAKE_POLICY_DEFAULT_CMP0141:STRING=NEW
+      "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT:STRING=${CMAKE_MSVC_DEBUG_INFORMATION_FORMAT}"
+    )
+  endif()
+  if (ANIMA_MSVC_USE_MULTI_TOOL_TASK AND CMAKE_VS_GLOBALS)
+    string(REPLACE ";" "|" _vs_globals_escaped "${CMAKE_VS_GLOBALS}")
+    list(APPEND _msvc_ep_cache_args
+      "-DCMAKE_VS_GLOBALS:STRING=${_vs_globals_escaped}"
+    )
+  elseif (NOT ANIMA_MSVC_USE_MULTI_TOOL_TASK)
+    set(_mp_flag "/MP")
+    if (ANIMA_MSVC_MAX_PROCESS_COUNT MATCHES "^[1-9][0-9]*$")
+      set(_mp_flag "/MP${ANIMA_MSVC_MAX_PROCESS_COUNT}")
+    endif()
+    set(c_flags "${c_flags} ${_mp_flag}")
+    set(cxx_flags "${cxx_flags} ${_mp_flag}")
+  endif()
+endif()
+
 set(common_cache_args
   -DCMAKE_C_FLAGS:STRING=${c_flags}
   -DCMAKE_CXX_FLAGS:STRING=${cxx_flags}
@@ -33,7 +56,15 @@ set(common_cache_args
   -DCMAKE_MAKE_PROGRAM:FILEPATH=${CMAKE_MAKE_PROGRAM}
   -DCMAKE_OSX_ARCHITECTURES:STRING=${CMAKE_OSX_ARCHITECTURES}
   ${MACOSX_RPATH_OPTION}
+  ${_msvc_ep_cache_args}
 )
+
+if (CMAKE_C_COMPILER_LAUNCHER)
+  list(APPEND common_cache_args -DCMAKE_C_COMPILER_LAUNCHER:STRING=${CMAKE_C_COMPILER_LAUNCHER})
+endif()
+if (CMAKE_CXX_COMPILER_LAUNCHER)
+  list(APPEND common_cache_args -DCMAKE_CXX_COMPILER_LAUNCHER:STRING=${CMAKE_CXX_COMPILER_LAUNCHER})
+endif()
 
 set(EP_PATH_SOURCE ${PROJECT_SOURCE_DIR}/External-Projects)
 

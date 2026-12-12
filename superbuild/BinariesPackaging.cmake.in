@@ -116,8 +116,17 @@ set(TMP_PACKAGING_DIR "@CMAKE_BINARY_DIR@/Anima-Binaries-@ANIMA_SUPERBUILD_VERSI
 file(MAKE_DIRECTORY ${TMP_PACKAGING_DIR})
 
 if (NOT WIN32)
+  file(GLOB _anima_bins "@CMAKE_BINARY_DIR@/Anima/bin/*")
+  foreach(_bin ${_anima_bins})
+    if(NOT IS_DIRECTORY "${_bin}")
+      file(COPY "${_bin}" DESTINATION "${TMP_PACKAGING_DIR}")
+    endif()
+  endforeach()
+
   foreach(binary_file ${BINARY_TOOLS_LIST})
-    if(EXISTS "@CMAKE_BINARY_DIR@/bin/${binary_file}")
+    if(EXISTS "@CMAKE_BINARY_DIR@/Anima/compatibility/${binary_file}")
+      file(COPY "@CMAKE_BINARY_DIR@/Anima/compatibility/${binary_file}" DESTINATION "${TMP_PACKAGING_DIR}")
+    elseif(EXISTS "@CMAKE_BINARY_DIR@/bin/${binary_file}")
       file(COPY "@CMAKE_BINARY_DIR@/bin/${binary_file}" DESTINATION "${TMP_PACKAGING_DIR}")
     endif()
   endforeach()
@@ -126,13 +135,25 @@ if (NOT WIN32)
     WORKING_DIRECTORY "@CMAKE_BINARY_DIR@"
     COMMAND "@CMAKE_COMMAND@" -E tar "cf" "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@.zip" --format=zip "Anima-Binaries-@ANIMA_SUPERBUILD_VERSION@")
 else()
+  file(GLOB _anima_exes "@CMAKE_BINARY_DIR@/Anima/bin/Release/*.exe")
+  foreach(_exe ${_anima_exes})
+    file(COPY "${_exe}" DESTINATION "${TMP_PACKAGING_DIR}")
+  endforeach()
+
   foreach(binary_file ${BINARY_TOOLS_LIST})
-    if(EXISTS "@CMAKE_BINARY_DIR@/bin/Release/${binary_file}.exe")
+    if(EXISTS "@CMAKE_BINARY_DIR@/Anima/compatibility/${binary_file}.exe")
+      file(COPY "@CMAKE_BINARY_DIR@/Anima/compatibility/${binary_file}.exe" DESTINATION "${TMP_PACKAGING_DIR}")
+    elseif(EXISTS "@CMAKE_BINARY_DIR@/bin/Release/${binary_file}.exe")
       file(COPY "@CMAKE_BINARY_DIR@/bin/Release/${binary_file}.exe" DESTINATION "${TMP_PACKAGING_DIR}")
     endif()
   endforeach()
 
-  file(GLOB _anima_dlls "@CMAKE_BINARY_DIR@/lib/*.dll" "@CMAKE_BINARY_DIR@/bin/Release/*.dll")
+  file(GLOB _anima_dlls
+    "@CMAKE_BINARY_DIR@/lib/Release/*.dll"
+    "@CMAKE_BINARY_DIR@/lib/*.dll"
+    "@CMAKE_BINARY_DIR@/Anima/bin/Release/*.dll"
+    "@CMAKE_BINARY_DIR@/bin/Release/*.dll"
+  )
   foreach(_dll ${_anima_dlls})
     file(COPY "${_dll}" DESTINATION "${TMP_PACKAGING_DIR}")
   endforeach()

@@ -15,6 +15,8 @@ set(CMAKE_MODULE_PATH
 
 set (CMAKE_CXX_STANDARD 17)
 
+include(MsvcParallelBuild)
+
 option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 option(USE_VTK "Build VTK dependencies" ON)
 option(USE_RPI "Build RPI dependencies" ON)

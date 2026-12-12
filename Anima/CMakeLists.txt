@@ -41,6 +41,8 @@ set(CMAKE_MODULE_PATH
   ${CMAKE_MODULE_PATH}
   )
 
+include(MsvcParallelBuild)
+
 include(GenerateExportHeader)
 # if GenerateExportHeader is not include explicitly here,
 # it may conflict with redefinition of the module in tierce lib (i.e. vtk6)
