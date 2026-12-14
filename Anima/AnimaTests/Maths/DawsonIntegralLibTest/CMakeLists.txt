@@ -1,25 +1,12 @@
 project(animaDawsonIntegralTest)
 
-# ############################################################################
-# List Sources
-# ############################################################################
-
 list_source_files(${PROJECT_NAME} ${CMAKE_CURRENT_SOURCE_DIR})
-
-# ############################################################################
-# add executable
-# ############################################################################
 
 add_executable(${PROJECT_NAME} ${${PROJECT_NAME}_CFILES})
 
-# ############################################################################
-# Link
-# ############################################################################
+target_link_libraries(${PROJECT_NAME} PRIVATE
+  libAnimaMaths
+)
 
-target_link_libraries(${PROJECT_NAME} AnimaSpecialFunctions)
-
-# ############################################################################
-# install
-# ############################################################################
-
-set_exe_install_rules(${PROJECT_NAME})
+set_test_exe_rules(${PROJECT_NAME})
+anima_register_ctest(${PROJECT_NAME} -n 1000)

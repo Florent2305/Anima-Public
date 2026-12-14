@@ -1,33 +1,11 @@
 project(animaGMMT2Test)
 
-## #############################################################################
-## List Sources
-## #############################################################################
+list_source_files(${PROJECT_NAME} ${CMAKE_CURRENT_SOURCE_DIR})
 
-list_source_files(${PROJECT_NAME}
-  ${CMAKE_CURRENT_SOURCE_DIR}
-  )
+add_executable(${PROJECT_NAME} ${${PROJECT_NAME}_CFILES})
 
-## #############################################################################
-## add executable
-## #############################################################################
+target_link_libraries(${PROJECT_NAME} PRIVATE
+  libAnimaRelaxometry
+)
 
-add_executable(${PROJECT_NAME}
-  ${${PROJECT_NAME}_CFILES}
-  )
-
-
-## #############################################################################
-## Link
-## #############################################################################
-
-target_link_libraries(${PROJECT_NAME}
-  AnimaRelaxometry
-  AnimaSignalSimulation
-  )
-
-## #############################################################################
-## install
-## #############################################################################
-
-set_exe_install_rules(${PROJECT_NAME})
+set_test_exe_rules(${PROJECT_NAME})

@@ -1,0 +1,4 @@
+set(PROJECT_PREFIX animaDiffusionTest)
+
+add_subdirectory(AverageDDIImagesTest)
+add_subdirectory(MultiTensorEstimationTest)
