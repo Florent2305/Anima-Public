@@ -124,15 +124,21 @@ set(_packaged_exes "")
 set(_packaged_libs "")
 
 if(NOT WIN32)
-  file(GLOB _anima_bins "@CMAKE_BINARY_DIR@/Anima/bin/*")
+  file(GLOB _anima_bins "@CMAKE_BINARY_DIR@/bin/*")
+  if(NOT _anima_bins)
+    file(GLOB _anima_bins "@CMAKE_BINARY_DIR@/Anima/bin/*")
+  endif()
   foreach(_bin ${_anima_bins})
-    if(NOT IS_DIRECTORY "${_bin}")
+    if(NOT IS_DIRECTORY "${_bin}" AND NOT "${_bin}" MATCHES "\\.(so(\\..*)?|dylib|csv)$")
       file(COPY "${_bin}" DESTINATION "${TMP_PACKAGING_DIR}")
       list(APPEND _packaged_exes "${_bin}")
     endif()
   endforeach()
 
-  file(GLOB _anima_compat_bins "@CMAKE_BINARY_DIR@/Anima/compatibility/*")
+  file(GLOB _anima_compat_bins "@CMAKE_BINARY_DIR@/compatibility/*")
+  if(NOT _anima_compat_bins)
+    file(GLOB _anima_compat_bins "@CMAKE_BINARY_DIR@/Anima/compatibility/*")
+  endif()
   foreach(_cbin ${_anima_compat_bins})
     if(NOT IS_DIRECTORY "${_cbin}" AND NOT "${_cbin}" MATCHES "\\.csv$")
       file(COPY "${_cbin}" DESTINATION "${TMP_PACKAGING_DIR}")
@@ -144,8 +150,12 @@ if(NOT WIN32)
     file(MAKE_DIRECTORY "${_lib_dest}")
 
     file(GLOB _anima_shared_libs
+      "@CMAKE_BINARY_DIR@/bin/*.so*"
+      "@CMAKE_BINARY_DIR@/bin/*.dylib"
       "@CMAKE_BINARY_DIR@/lib/*.so*"
       "@CMAKE_BINARY_DIR@/lib/*.dylib"
+      "@CMAKE_BINARY_DIR@/Anima/bin/*.so*"
+      "@CMAKE_BINARY_DIR@/Anima/bin/*.dylib"
       "@CMAKE_BINARY_DIR@/Anima/lib/*.so*"
       "@CMAKE_BINARY_DIR@/Anima/lib/*.dylib"
     )
@@ -155,13 +165,19 @@ if(NOT WIN32)
     endforeach()
   endif()
 else()
-  file(GLOB _anima_exes "@CMAKE_BINARY_DIR@/Anima/bin/Release/*.exe")
+  file(GLOB _anima_exes "@CMAKE_BINARY_DIR@/bin/Release/*.exe")
+  if(NOT _anima_exes)
+    file(GLOB _anima_exes "@CMAKE_BINARY_DIR@/Anima/bin/Release/*.exe")
+  endif()
   foreach(_exe ${_anima_exes})
     file(COPY "${_exe}" DESTINATION "${TMP_PACKAGING_DIR}")
     list(APPEND _packaged_exes "${_exe}")
   endforeach()
 
-  file(GLOB _anima_compat_exes "@CMAKE_BINARY_DIR@/Anima/compatibility/*.exe")
+  file(GLOB _anima_compat_exes "@CMAKE_BINARY_DIR@/compatibility/*.exe")
+  if(NOT _anima_compat_exes)
+    file(GLOB _anima_compat_exes "@CMAKE_BINARY_DIR@/Anima/compatibility/*.exe")
+  endif()
   foreach(_cexe ${_anima_compat_exes})
     file(COPY "${_cexe}" DESTINATION "${TMP_PACKAGING_DIR}")
   endforeach()
@@ -170,10 +186,10 @@ else()
     set(_lib_dest "${TMP_PACKAGING_DIR}")
 
     file(GLOB _anima_dlls
+      "@CMAKE_BINARY_DIR@/bin/Release/*.dll"
       "@CMAKE_BINARY_DIR@/lib/Release/*.dll"
       "@CMAKE_BINARY_DIR@/lib/*.dll"
       "@CMAKE_BINARY_DIR@/Anima/bin/Release/*.dll"
-      "@CMAKE_BINARY_DIR@/bin/Release/*.dll"
     )
     foreach(_dll ${_anima_dlls})
       file(COPY "${_dll}" DESTINATION "${_lib_dest}")
@@ -185,6 +201,8 @@ endif()
 # Collect third-party runtime shared libraries (ITK, VTK, RPI, TinyXML2, NLOPT, etc.)
 if(@BUILD_SHARED_LIBS@ AND (_packaged_exes OR _packaged_libs))
   set(_candidate_dep_dirs
+    "@CMAKE_BINARY_DIR@/bin/Release"
+    "@CMAKE_BINARY_DIR@/bin"
     "@CMAKE_BINARY_DIR@/lib/Release"
     "@CMAKE_BINARY_DIR@/lib"
     "@ITK_BUILD_DIR@/bin/Release"

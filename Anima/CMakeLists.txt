@@ -11,8 +11,15 @@ project(ANIMA VERSION 4.2.0)
 ## Add additional cmake modules
 ## #############################################################################
 
-# On Macs, disable MACOSX_RPATH (cmake 3.x)
-set(CMAKE_MACOSX_RPATH OFF)
+# Enable relocatable RPATH on macOS and Linux (build tree and portable packages)
+set(CMAKE_MACOSX_RPATH ON)
+if(APPLE)
+  set(CMAKE_BUILD_RPATH "@loader_path;@loader_path/lib")
+  set(CMAKE_INSTALL_RPATH "@loader_path;@loader_path/lib")
+elseif(UNIX)
+  set(CMAKE_BUILD_RPATH "\$ORIGIN;\$ORIGIN/lib")
+  set(CMAKE_INSTALL_RPATH "\$ORIGIN;\$ORIGIN/lib")
+endif()
 set(CMAKE_CXX_STANDARD 17)
 
 # Define default build type if needed
@@ -59,9 +66,14 @@ include(GenerateOldExeName)
 ## Output directories
 ## #############################################################################
 
+set(EXECUTABLE_OUTPUT_PATH
+  ${CMAKE_BINARY_DIR}/bin
+  CACHE PATH "Single output directory for building all executables and shared libraries."
+  )
+
 set(LIBRARY_OUTPUT_PATH
   ${CMAKE_BINARY_DIR}/lib
-  CACHE PATH "Single output directory for building all libraries."
+  CACHE PATH "Single output directory for building all static/import libraries."
   )
 
 ## #############################################################################

@@ -4,8 +4,8 @@ else()
   set(GITHUB_PREFIX https://github.com/)
 endif()
 
-# Handle Mac compiling option if CMake version greater or equal to 3
-set(MACOSX_RPATH_OPTION "-DCMAKE_MACOSX_RPATH:BOOL=OFF")
+# Enable MACOSX_RPATH so macOS dylibs use @rpath and can be relocated with @loader_path
+set(MACOSX_RPATH_OPTION "-DCMAKE_MACOSX_RPATH:BOOL=ON")
 
 set(common_c_flags
   "${CMAKE_C_FLAGS} ${CMAKE_C_FLAGS_INIT} ${ADDITIONAL_C_FLAGS}"
@@ -45,6 +45,19 @@ if(MSVC AND ANIMA_ENABLE_MSVC_PARALLEL_BUILD)
   endif()
 endif()
 
+set(_unix_rpath_cache_args "")
+if(APPLE)
+  list(APPEND _unix_rpath_cache_args
+    "-DCMAKE_BUILD_RPATH:STRING=@loader_path"
+    "-DCMAKE_INSTALL_RPATH:STRING=@loader_path"
+  )
+elseif(UNIX)
+  list(APPEND _unix_rpath_cache_args
+    "-DCMAKE_BUILD_RPATH:STRING=\$ORIGIN"
+    "-DCMAKE_INSTALL_RPATH:STRING=\$ORIGIN"
+  )
+endif()
+
 set(common_cache_args
   -DCMAKE_C_FLAGS:STRING=${c_flags}
   -DCMAKE_CXX_FLAGS:STRING=${cxx_flags}
@@ -56,6 +69,7 @@ set(common_cache_args
   -DCMAKE_MAKE_PROGRAM:FILEPATH=${CMAKE_MAKE_PROGRAM}
   -DCMAKE_OSX_ARCHITECTURES:STRING=${CMAKE_OSX_ARCHITECTURES}
   ${MACOSX_RPATH_OPTION}
+  ${_unix_rpath_cache_args}
   ${_msvc_ep_cache_args}
 )
 

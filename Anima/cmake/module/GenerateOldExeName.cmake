@@ -7,14 +7,21 @@ else()
   set(_LINK_TYPE ON ) # Default to symbolic links on Unix-like systems
 endif(WIN32)
 
+if(EXECUTABLE_OUTPUT_PATH)
+  set(_anima_bin_root "${EXECUTABLE_OUTPUT_PATH}")
+else()
+  set(_anima_bin_root "${CMAKE_BINARY_DIR}/bin")
+endif()
+cmake_path(SET _default_compat_dir NORMALIZE "${_anima_bin_root}/../compatibility")
+
 # Enable/disable old name compatibility.
-set(OLD_NAME_COMPATIBILITY        ON            CACHE BOOL "If this is activated, compilation will generate also binaries with old names")
+set(OLD_NAME_COMPATIBILITY        ON                       CACHE BOOL "If this is activated, compilation will generate also binaries with old names")
 # Choose between symbolic and hard links for old names.
-set(OLD_NAME_LINK_TYPE            ${_LINK_TYPE} CACHE BOOL "If OLD_NAME_LINK_TYPE is activated, old names will be Symlink, else hardlink. By default HardLink on Windows and SymLink on Unix like")
+set(OLD_NAME_LINK_TYPE            ${_LINK_TYPE}            CACHE BOOL "If OLD_NAME_LINK_TYPE is activated, old names will be Symlink, else hardlink. By default HardLink on Windows and SymLink on Unix like")
 # Enable/disable generating old names in a specific folder.
-set(OLD_NAME_IN_SPECIFIC_FOLDER   ON            CACHE BOOL "If this is activated, old names will be generated into specific folder")
+set(OLD_NAME_IN_SPECIFIC_FOLDER   ON                       CACHE BOOL "If this is activated, old names will be generated into specific folder")
 # Path to the specific folder for old names.
-set(OLD_NAME_SPECIFIC_FOLDER_PATH "${CMAKE_BINARY_DIR}/compatibility" CACHE PATH "Path where compatibility binaries will be stored.")
+set(OLD_NAME_SPECIFIC_FOLDER_PATH "${_default_compat_dir}" CACHE PATH "Path where compatibility binaries will be stored.")
 
 # Determine the path for old names.
 if(${OLD_NAME_IN_SPECIFIC_FOLDER})
@@ -22,7 +29,7 @@ if(${OLD_NAME_IN_SPECIFIC_FOLDER})
   set(OLD_NAME_PATH "${OLD_NAME_SPECIFIC_FOLDER_PATH}")
 else()
   set(OLD_NAME_SPECIFIC_FOLDER_PATH "${OLD_NAME_SPECIFIC_FOLDER_PATH}" CACHE INTERNAL "Path where compatibility binaries will be stored." FORCE)
-  set(OLD_NAME_PATH "${CMAKE_BINARY_DIR}/bin") # Default to the binary directory's bin folder
+  set(OLD_NAME_PATH "${_anima_bin_root}") # Default to the binary directory's bin folder
 endif()
 
 
@@ -155,9 +162,9 @@ if(${OLD_NAME_COMPATIBILITY})
 
   get_property(_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
   if(_is_multi_config)
-    set(_new_to_old_path "${CMAKE_BINARY_DIR}/bin/Release")
+    set(_new_to_old_path "${_anima_bin_root}/Release")
   else()
-    set(_new_to_old_path "${CMAKE_BINARY_DIR}/bin")
+    set(_new_to_old_path "${_anima_bin_root}")
   endif()
 
   # Defines the command to create the mapping files (newToOld.csv and oldToNew.csv).

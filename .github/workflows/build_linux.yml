@@ -101,7 +101,7 @@ jobs:
         if: inputs.pack_binaries == true
         run: |
           pkg_dir=$(ls -d "${{ github.workspace }}/build"/Anima-Binaries-* | grep -v '\.zip$' | head -n 1)
-          LD_LIBRARY_PATH="${pkg_dir}/lib" "${pkg_dir}/animaFibersApplyTransformSerie" --help | head -n 10
+          "${pkg_dir}/animaFibersApplyTransformSerie" --help | head -n 10
 
       - name: Rename archive with OS suffix
         if: inputs.pack_binaries == true
