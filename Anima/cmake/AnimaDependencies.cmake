@@ -10,8 +10,35 @@ else()
   include(${ITK_USE_FILE})
 endif()
 
-# Boost
-find_package(Boost 1.66.0 REQUIRED)
+# Boost (header-only, >= 1.66.0)
+if(NOT (Boost_INCLUDE_DIR AND EXISTS "${Boost_INCLUDE_DIR}/boost/version.hpp"))
+  find_package(Boost 1.66.0 CONFIG QUIET)
+  if(Boost_FOUND AND NOT Boost_INCLUDE_DIR)
+    if(DEFINED Boost_INCLUDE_DIRS)
+      set(Boost_INCLUDE_DIR "${Boost_INCLUDE_DIRS}" CACHE PATH "Boost include directory" FORCE)
+    elseif(TARGET Boost::headers)
+      get_target_property(Boost_INCLUDE_DIR Boost::headers INTERFACE_INCLUDE_DIRECTORIES)
+    endif()
+  endif()
+  if(NOT Boost_INCLUDE_DIR)
+    find_path(Boost_INCLUDE_DIR boost/version.hpp
+      HINTS /usr/include /usr/local/include /opt/homebrew/include
+    )
+  endif()
+endif()
+
+if(NOT (Boost_INCLUDE_DIR AND EXISTS "${Boost_INCLUDE_DIR}/boost/version.hpp"))
+  message(FATAL_ERROR "Boost (>= 1.66.0) headers not found. Please set Boost_INCLUDE_DIR.")
+endif()
+
+file(STRINGS "${Boost_INCLUDE_DIR}/boost/version.hpp" _boost_version_line
+  REGEX "^#define[ \t]+BOOST_VERSION[ \t]+[0-9]+")
+if(_boost_version_line MATCHES "BOOST_VERSION[ \t]+([0-9]+)")
+  set(_boost_version_num "${CMAKE_MATCH_1}")
+  if(_boost_version_num LESS 106600)
+    message(FATAL_ERROR "Boost version >= 1.66.0 is required (found BOOST_VERSION=${_boost_version_num} in ${Boost_INCLUDE_DIR}).")
+  endif()
+endif()
 
 # TCLAP
 option(BUILD_TOOLS "Build command line executables" ON)
