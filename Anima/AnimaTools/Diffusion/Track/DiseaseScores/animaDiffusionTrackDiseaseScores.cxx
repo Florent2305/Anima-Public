@@ -44,7 +44,7 @@ int main(int argc, char **argv)
             usefulArrays.push_back(dynamic_cast <vtkDoubleArray *> (dataTracks->GetPointData()->GetArray(i)));
     }
 
-    numArrays = usefulArrays.size();
+    numArrays = static_cast<unsigned int>(usefulArrays.size());
     std::vector <double> diseaseScores(numArrays, 0.0);
     std::vector <double> fiberDiseaseScores(numArrays, 0.0);
 

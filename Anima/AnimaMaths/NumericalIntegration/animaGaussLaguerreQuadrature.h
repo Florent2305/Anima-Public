@@ -1,5 +1,6 @@
 #pragma once
 #include <libAnimaMathsExport.h>
+#include <array>
 #include <vector>
 
 #include <animaGaussLegendreQuadrature.h>
@@ -74,7 +75,7 @@ private:
     unsigned int m_NumberOfComponents;
 
     //! Function value weights as computed in Rabinowitz, P.; Weiss, G. (1959). doi:10.1090/S0025-5718-1959-0107992-3
-    const std::vector <double> m_ValueWeights =
+    static constexpr std::array<double, 16> m_ValueWeights =
     {
         2.25030314864247252e-1,
         5.25836052762342454e-1,
@@ -95,7 +96,7 @@ private:
     };
 
     //! Zeroes of Laguerre polynomials as computed in Rabinowitz, P.; Weiss, G. (1959). doi:10.1090/S0025-5718-1959-0107992-3
-    const std::vector <double> m_Abcissas =
+    static constexpr std::array<double, 16> m_Abcissas =
     {
         8.76494104789278403e-2,
         4.62696328915080832e-1,

@@ -45,7 +45,7 @@ int main(int argc, char **argv)
     {
         trReader->Update();
     }
-    catch (itk::ExceptionObject &e)
+    catch (itk::ExceptionObject &)
     {
         std::cerr << "Problem reading transform file " << inArg.getValue() << ", exiting" << std::endl;
         return EXIT_FAILURE;
@@ -88,7 +88,7 @@ int main(int argc, char **argv)
         {
             reader->Update();
         }
-        catch (itk::ExceptionObject &e)
+        catch (itk::ExceptionObject &)
         {
             std::cerr << "Problem reading transform file " << composeTrsfArg.getValue() << ", exiting" << std::endl;
             return EXIT_FAILURE;
@@ -122,7 +122,7 @@ int main(int argc, char **argv)
         {
             reader->Update();
         }
-        catch (itk::ExceptionObject &e)
+        catch (itk::ExceptionObject &)
         {
             std::cerr << "Problem reading transform file " << addTrsfArg.getValue() << ", exiting" << std::endl;
             return EXIT_FAILURE;
@@ -161,7 +161,7 @@ int main(int argc, char **argv)
         {
             reader->Update();
         }
-        catch (itk::ExceptionObject &e)
+        catch (itk::ExceptionObject &)
         {
             std::cerr << "Problem reading transform file " << subtractTrsfArg.getValue() << ", exiting" << std::endl;
             return EXIT_FAILURE;

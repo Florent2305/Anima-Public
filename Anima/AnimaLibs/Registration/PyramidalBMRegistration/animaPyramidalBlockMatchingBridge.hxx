@@ -108,7 +108,7 @@ void PyramidalBlockMatchingBridge<ImageDimension>::SetInitialTransform (std::str
             m_InitialTransform = dynamic_cast <AffineTransformType *> ((*tr_it).GetPointer());
 
         }
-        catch (itk::ExceptionObject &e)
+        catch (itk::ExceptionObject &)
         {
             std::cerr << "Unable to read initial transform... Exiting..." << std::endl;
         }
@@ -133,7 +133,7 @@ void PyramidalBlockMatchingBridge<ImageDimension>::SetDirectionTransform(std::st
             m_DirectionTransform = dynamic_cast <AffineTransformType *> ((*tr_it).GetPointer());
 
         }
-        catch (itk::ExceptionObject &e)
+        catch (itk::ExceptionObject &)
         {
             std::cerr << "Unable to read direction transform... Exiting..." << std::endl;
         }

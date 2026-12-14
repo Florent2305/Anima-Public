@@ -32,7 +32,7 @@ double NonCentralChiMCMCost::GetCurrentCostValue()
 
     this->ComputeSigmaSquareValue();
 
-    double costFunctionValue = - nbImages * std::log(m_SigmaSquare);
+    double costFunctionValue = - static_cast<double>(nbImages) * std::log(m_SigmaSquare);
 
     for (unsigned int i = 0;i < nbImages;++i)
     {

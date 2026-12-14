@@ -58,11 +58,11 @@ int main(int argc, char **argv)
         unsigned int newSize = newIndex + 1;
         std::vector <long> newBetaNumerators(newSize,1), newLambdaNumerators(newSize,1);
 
-        unsigned long pow2Value = std::pow(2,currentGamma - currentAlpha);
+        unsigned long pow2Value = 1UL << (currentGamma - currentAlpha);
 
         // Deal with P_{2*newIndex}^0
         unsigned int newAlpha = currentGamma + 1;
-        newBetaNumerators[0] = - (2 * i + 1) * pow2Value * currentBeta[0];
+        newBetaNumerators[0] = - static_cast<long>((2 * i + 1) * pow2Value) * currentBeta[0];
         std::vector <unsigned long> newBetaDenominators(newSize, i + 1);
         std::vector <unsigned long> newLambdaDenominators(newSize, (i + 1) * (2 * i + 3));
 
@@ -98,7 +98,7 @@ int main(int argc, char **argv)
         newAlpha += maxPow2Index;
         for (unsigned int j = 0;j < newSize;++j)
         {
-            newBetaNumerators[j] *= std::pow(2,maxPow2Index);
+            newBetaNumerators[j] *= static_cast<long>(1UL << maxPow2Index);
             if (newBetaNumerators[j] % newBetaDenominators[j] != 0)
             {
                 std::cerr << "Problem beta " << newBetaNumerators[j] << " " << newBetaDenominators[j] << std::endl;
@@ -111,7 +111,7 @@ int main(int argc, char **argv)
         // Now deal with P_{2*newIndex + 1}^0
         unsigned int newGamma = currentGamma + 1;
 
-        newLambdaNumerators[0] = - (4 * i + 5) * (2 * i + 1) * pow2Value * currentBeta[0] - 4 * (i + 1) * (i + 1) * currentLambda[0];
+        newLambdaNumerators[0] = - static_cast<long>((4 * i + 5) * (2 * i + 1) * pow2Value) * currentBeta[0] - static_cast<long>(4 * (i + 1) * (i + 1)) * currentLambda[0];
 
         for (unsigned int j = 1;j < newIndex;++j)
             newLambdaNumerators[j] = (4 * i + 5) * ((4 * i + 3) * currentLambda[j - 1] - (2 * i + 1) * pow2Value * currentBeta[j]) - 4 * (i + 1) * (i + 1) * currentLambda[j];
@@ -145,7 +145,7 @@ int main(int argc, char **argv)
         newGamma += maxPow2Index;
         for (unsigned int j = 0;j < newSize;++j)
         {
-            newLambdaNumerators[j] *= std::pow(2,maxPow2Index);
+            newLambdaNumerators[j] *= static_cast<long>(1UL << maxPow2Index);
             if (newLambdaNumerators[j] % newLambdaDenominators[j] != 0)
             {
                 std::cerr << "Problem lambda " << j << " " << newLambdaNumerators[j] << " " << newLambdaDenominators[j] << std::endl;

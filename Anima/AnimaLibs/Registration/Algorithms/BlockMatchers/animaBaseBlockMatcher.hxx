@@ -222,7 +222,7 @@ BaseBlockMatcher <TInputImageType>
         {
             optimizer->StartOptimization();
         }
-        catch (itk::ExceptionObject & err)
+        catch (itk::ExceptionObject &)
         {
             m_BlockWeights[block] = 0;
             continue;

@@ -1,5 +1,6 @@
 #pragma once
 #include <libAnimaMathsExport.h>
+#include <array>
 #include <vector>
 
 namespace anima
@@ -53,7 +54,7 @@ private:
     unsigned int m_NumberOfComponents;
 
     //! Function value weights as computed in Lowan, A. et al. (1942).
-    const std::vector <double> m_ValueWeights =
+    static constexpr std::array<double, 15> m_ValueWeights =
     {
         0.030753241996117,
         0.070366047488108,
@@ -73,7 +74,7 @@ private:
     };
 
     //! Zeroes of Legendre polynomials of order 15 as computed in Lowan, A. et al. (1942).
-    const std::vector <double> m_Abcissas =
+    static constexpr std::array<double, 15> m_Abcissas =
     {
         -0.987992518020485,
         -0.937273392400706,

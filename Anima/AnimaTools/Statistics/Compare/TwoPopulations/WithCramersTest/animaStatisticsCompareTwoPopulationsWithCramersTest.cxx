@@ -4,6 +4,7 @@
 #include <itkImageFileReader.h>
 #include <itkImageFileWriter.h>
 #include <animaCramersTestImageFilter.h>
+#include <animaOSAL.h>
 #include <itkTimeProbe.h>
 #include <itkCommand.h>
 
@@ -71,7 +72,7 @@ int main(int argc, char **argv)
             
             if (strcmp(tmpStr,"") != 0)
             {
-				sscanf(tmpStr,"%d",&tmpVal);
+				ANIMA_SSCANF(tmpStr,"%u",&tmpVal);
 				firstGroupIndexes.push_back(tmpVal);
             }
         }
@@ -90,7 +91,7 @@ int main(int argc, char **argv)
             
             if (strcmp(tmpStr,"") != 0)
             {
-				sscanf(tmpStr,"%d",&tmpVal);
+				ANIMA_SSCANF(tmpStr,"%u",&tmpVal);
 				secGroupIndexes.push_back(tmpVal);
             }
         }

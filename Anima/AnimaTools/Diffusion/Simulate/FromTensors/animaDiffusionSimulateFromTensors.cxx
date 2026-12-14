@@ -58,7 +58,7 @@ int main(int argc,  char **argv)
         s0Image = anima::readImage <FilterType::S0ImageType> (s0ValueArg.getValue());
         mainFilter->SetS0Image(s0Image);
     }
-    catch(itk::ExceptionObject &e)
+    catch(itk::ExceptionObject &)
     {
         mainFilter->SetS0Value(std::stod(s0ValueArg.getValue()));
     }

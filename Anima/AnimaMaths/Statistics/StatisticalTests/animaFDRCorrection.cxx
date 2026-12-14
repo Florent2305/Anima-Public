@@ -8,7 +8,7 @@ namespace anima
     void BHCorrection(std::vector <double> &pvalues, double qValue)
     {
         std::vector < std::pair <unsigned int, double> > indexedPvalues;
-        unsigned int numData = pvalues.size();
+        unsigned int numData = static_cast<unsigned int>(pvalues.size());
         for (unsigned int i = 0;i < numData;++i)
             indexedPvalues.push_back(std::pair <unsigned int, double> (i,pvalues[i]));
         
@@ -33,7 +33,7 @@ namespace anima
     void BYCorrection(std::vector <double> &pvalues, double qValue)
     {
         std::vector < std::pair <unsigned int, double> > indexedPvalues;
-        unsigned int numData = pvalues.size();
+        unsigned int numData = static_cast<unsigned int>(pvalues.size());
         
         double byFactor = 0;
         

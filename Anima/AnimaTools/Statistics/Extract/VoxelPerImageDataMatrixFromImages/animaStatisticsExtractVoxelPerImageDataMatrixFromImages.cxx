@@ -57,7 +57,7 @@ int main(int argc, char **argv)
         {
             ltReader=anima::readImage<ImageType>(imgeName);
         }
-        catch(std::exception& e)
+        catch(std::exception &)
         {
             std::cout<<"file for field "<<labels.back()<<" is missing"<<std::endl;
             labels.pop_back();

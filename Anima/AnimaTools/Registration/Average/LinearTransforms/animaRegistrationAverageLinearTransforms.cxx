@@ -49,7 +49,7 @@ int main(int argc, char **argv)
         {
             trReader->Update();
         }
-        catch (itk::ExceptionObject &e)
+        catch (itk::ExceptionObject &)
         {
             std::cerr << "Problem reading transform file " << trsfN << ", exiting" << std::endl;
             return 1;

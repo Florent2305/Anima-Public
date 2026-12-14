@@ -141,7 +141,7 @@ namespace anima
             if (k / 2 % 2 != 0)
                 pjVal *= -1;
 
-            for (int m = -k; m <= (int)k; ++m)
+            for (int m = -static_cast<int>(k); m <= static_cast<int>(k); ++m)
             {
                 LVector[posValue] = ljVal;
 
@@ -187,7 +187,7 @@ namespace anima
                     }
                 }
 
-                for (int m = -k; m <= (int)k; ++m)
+                for (int m = -static_cast<int>(k); m <= static_cast<int>(k); ++m)
                     m_DeconvolutionVector.push_back(lambdaL * 2 * M_PI / Zfactor);
             }
 

@@ -63,7 +63,7 @@ namespace anima
 
     void GammaDistribution::Fit(const SampleType &sample, const std::string &method)
     {
-        unsigned int dimValue = sample.size();
+        std::size_t dimValue = sample.size();
         double doubleDimValue = static_cast<double>(dimValue);
         double epsValue = this->GetEpsilon();
         double shapeParameter, scaleParameter;
@@ -73,7 +73,7 @@ namespace anima
             // Code for estimating theta and kappa via MLE
             double meanValue = 0.0;
             double meanLogValue = 0.0;
-            for (unsigned int i = 0; i < dimValue; ++i)
+            for (std::size_t i = 0; i < dimValue; ++i)
             {
                 double tmpValue = sample[i];
                 if (tmpValue < epsValue)
@@ -99,7 +99,7 @@ namespace anima
             double sumValue = 0.0;
             double sumLogValue = 0.0;
             double sumLogXValue = 0.0;
-            for (unsigned int i = 0; i < dimValue; ++i)
+            for (std::size_t i = 0; i < dimValue; ++i)
             {
                 double tmpValue = sample[i];
                 if (tmpValue < std::numeric_limits<double>::epsilon())
@@ -132,8 +132,8 @@ namespace anima
     void GammaDistribution::Random(SampleType &sample, GeneratorType &generator)
     {
         DistributionType distributionValue(m_ShapeParameter, m_ScaleParameter);
-        unsigned int nSamples = sample.size();
-        for (unsigned int i = 0; i < nSamples; ++i)
+        std::size_t nSamples = sample.size();
+        for (std::size_t i = 0; i < nSamples; ++i)
             sample[i] = distributionValue(generator);
     }
 

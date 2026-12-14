@@ -45,7 +45,7 @@ public:
     itkSetMacro(TRT2Value, double)
 
     itkGetMacro(KFactorM0, double)
-    itkSetMacro(KFactorMEstimation, double)
+    itkSetMacro(KFactorMEstimation, bool)
 
     itkSetMacro(T2EchoSpacing, double)
     itkSetMacro(T2ExcitationFlipAngle, double)

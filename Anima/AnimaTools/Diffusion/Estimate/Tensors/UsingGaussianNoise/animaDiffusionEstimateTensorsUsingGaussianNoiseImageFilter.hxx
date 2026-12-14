@@ -280,7 +280,7 @@ DiffusionEstimateTensorsUsingGaussianNoiseImageFilter<InputPixelScalarType, Outp
         {
             opt.optimize(optimizedValue, minf);
         }
-        catch(nlopt::roundoff_limited& e)
+        catch(nlopt::roundoff_limited &)
         {
             bool failedOpt = false;
             for (unsigned int i = 0;i < 6;++i)

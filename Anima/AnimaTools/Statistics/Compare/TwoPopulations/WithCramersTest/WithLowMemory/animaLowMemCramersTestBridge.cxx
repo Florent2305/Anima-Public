@@ -1,4 +1,5 @@
 #include "animaLowMemCramersTestBridge.h"
+#include <animaOSAL.h>
 #include <itkImageFileReader.h>
 #include <itkImageFileWriter.h>
 
@@ -68,7 +69,7 @@ void LowMemoryCramersTestBridge::SetIndexesFromFiles(std::string firstFile, std:
 
             if (strcmp(tmpStr,"") != 0)
             {
-                sscanf(tmpStr,"%d",&tmpVal);
+                ANIMA_SSCANF(tmpStr,"%u",&tmpVal);
                 m_FirstGroupIndexes.push_back(tmpVal);
             }
         }
@@ -87,7 +88,7 @@ void LowMemoryCramersTestBridge::SetIndexesFromFiles(std::string firstFile, std:
 
             if (strcmp(tmpStr,"") != 0)
             {
-                sscanf(tmpStr,"%d",&tmpVal);
+                ANIMA_SSCANF(tmpStr,"%u",&tmpVal);
                 m_SecondGroupIndexes.push_back(tmpVal);
             }
         }
@@ -181,7 +182,10 @@ void LowMemoryCramersTestBridge::Update(int specificSplitToDo, bool genOutputDes
         std::cout << "Results computed... Writing reference standard, bias and covariance images..." << std::endl;
 
         char numSplit[2048];
-        snprintf(numSplit, sizeof(numSplit), "_%ld_%ld_%ld.nrrd", splitIndexesToProcess[i][0], splitIndexesToProcess[i][1], splitIndexesToProcess[i][2]);
+        snprintf(numSplit, sizeof(numSplit), "_%lld_%lld_%lld.nrrd",
+                 static_cast<long long>(splitIndexesToProcess[i][0]),
+                 static_cast<long long>(splitIndexesToProcess[i][1]),
+                 static_cast<long long>(splitIndexesToProcess[i][2]));
 
         //Write main output
         std::string outputName = m_OutputPrefix + numSplit;
@@ -207,7 +211,10 @@ void LowMemoryCramersTestBridge::Update(int specificSplitToDo, bool genOutputDes
                     {
                         OutputImageType::RegionType tmpBlRegion = m_InputImages->GetSpecificBlockRegion(tmpInd);
                         char numSplit[2048];
-                        snprintf(numSplit, sizeof(numSplit), "_%ld_%ld_%ld.nrrd", tmpInd[0], tmpInd[1], tmpInd[2]);
+                        snprintf(numSplit, sizeof(numSplit), "_%lld_%lld_%lld.nrrd",
+                                 static_cast<long long>(tmpInd[0]),
+                                 static_cast<long long>(tmpInd[1]),
+                                 static_cast<long long>(tmpInd[2]));
 
                         mainOutFile << "<BLOCK>" << std::endl;
                         mainOutFile << "BLOCK_FILE=" << m_OutputPrefix + numSplit << std::endl;

@@ -47,7 +47,7 @@ int main(int ac, const char **av)
             
             trReader->Update();
         }
-        catch (itk::ExceptionObject &e)
+        catch (itk::ExceptionObject &)
         {
             linearSuccess = false;
         }

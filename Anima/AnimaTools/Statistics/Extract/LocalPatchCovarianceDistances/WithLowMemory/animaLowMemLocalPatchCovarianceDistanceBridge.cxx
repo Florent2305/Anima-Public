@@ -104,7 +104,10 @@ void LowMemoryLocalPatchCovarianceDistanceBridge::Update(int specificSplitToDo, 
         std::cout << "Results computed... Writing output parcel..." << std::endl;
 
         char numSplit[2048];
-        snprintf(numSplit, sizeof(numSplit), "_%ld_%ld_%ld.nrrd", splitIndexesToProcess[i][0], splitIndexesToProcess[i][1], splitIndexesToProcess[i][2]);
+        snprintf(numSplit, sizeof(numSplit), "_%lld_%lld_%lld.nrrd",
+                 static_cast<long long>(splitIndexesToProcess[i][0]),
+                 static_cast<long long>(splitIndexesToProcess[i][1]),
+                 static_cast<long long>(splitIndexesToProcess[i][2]));
 
         //Write outputs
         std::string outputMeanName = m_OutputMeanName + numSplit;
@@ -142,7 +145,10 @@ void LowMemoryLocalPatchCovarianceDistanceBridge::Update(int specificSplitToDo, 
                     {
                         OutputImageType::RegionType tmpBlRegion = m_DatabaseImages->GetSpecificBlockRegion(tmpInd);
                         char numSplit[2048];
-                        snprintf(numSplit, sizeof(numSplit), "_%ld_%ld_%ld.nrrd", tmpInd[0], tmpInd[1], tmpInd[2]);
+                        snprintf(numSplit, sizeof(numSplit), "_%lld_%lld_%lld.nrrd",
+                                 static_cast<long long>(tmpInd[0]),
+                                 static_cast<long long>(tmpInd[1]),
+                                 static_cast<long long>(tmpInd[2]));
 
                         if (tmpFileStdOut.is_open())
                         {

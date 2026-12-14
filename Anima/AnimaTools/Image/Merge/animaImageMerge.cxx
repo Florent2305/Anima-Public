@@ -3,6 +3,7 @@
 #include <string>
 
 #include <animaReadWriteFunctions.h>
+#include <animaOSAL.h>
 #include <itkImageRegionIterator.h>
 
 using namespace std;
@@ -61,11 +62,15 @@ int main(int argc, char **argv)
 		{
 			if (strncmp(tmpStr,"BLOCK_FILE=",11) == 0)
 			{
-				sscanf(tmpStr,"BLOCK_FILE=%s",fileName);
+				ANIMA_SSCANF_STR(tmpStr,"BLOCK_FILE=%s",fileName,sizeof(fileName));
 			}
 			else if (strncmp(tmpStr,"STARTING_INDEX=",15) == 0)
 			{
-				sscanf(tmpStr,"STARTING_INDEX=%ld %ld %ld",&tmpInd[0],&tmpInd[1],&tmpInd[2]);
+				long long idx0 = 0, idx1 = 0, idx2 = 0;
+				ANIMA_SSCANF(tmpStr,"STARTING_INDEX=%lld %lld %lld",&idx0,&idx1,&idx2);
+				tmpInd[0] = static_cast<DoubleImageType::IndexValueType>(idx0);
+				tmpInd[1] = static_cast<DoubleImageType::IndexValueType>(idx1);
+				tmpInd[2] = static_cast<DoubleImageType::IndexValueType>(idx2);
 			}
 			
 			fileList.getline(tmpStr,2048);

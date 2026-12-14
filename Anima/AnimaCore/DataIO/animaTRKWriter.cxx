@@ -1,5 +1,6 @@
 #include <animaTRKWriter.h>
 #include <animaTRKHeaderStructure.h>
+#include <animaOSAL.h>
 #include <fstream>
 
 #include <vtkPointData.h>
@@ -14,7 +15,7 @@ namespace anima
 void TRKWriter::Update()
 {
     anima::TRKHeaderStructure headerStr;
-    strcpy(headerStr.id_string,"TRACK");
+    ANIMA_STRCPY(headerStr.id_string, sizeof(headerStr.id_string), "TRACK");
 
     for (unsigned int i = 0;i < 3;++i)
     {
@@ -45,7 +46,7 @@ void TRKWriter::Update()
         if (arrayName.size() >= 20)
             arrayName.erase(arrayName.begin() + 19);
 
-        strcpy(headerStr.scalar_name[pos],arrayName.c_str());
+        ANIMA_STRCPY(headerStr.scalar_name[pos], sizeof(headerStr.scalar_name[pos]), arrayName.c_str());
         ++pos;
         scalarArrays.push_back(dynamic_cast <vtkDoubleArray *> (m_TrackData->GetPointData()->GetArray(i)));
 
@@ -67,7 +68,7 @@ void TRKWriter::Update()
         if (arrayName.size() >= 20)
             arrayName.erase(arrayName.begin() + 19);
 
-        strcpy(headerStr.property_name[pos],arrayName.c_str());
+        ANIMA_STRCPY(headerStr.property_name[pos], sizeof(headerStr.property_name[pos]), arrayName.c_str());
         propertyArrays.push_back(dynamic_cast <vtkDoubleArray *> (m_TrackData->GetCellData()->GetArray(i)));
         ++pos;
         if (pos == 10)

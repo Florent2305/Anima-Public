@@ -145,7 +145,7 @@ namespace anima
     {
         OutputImageType *output = this->GetOutput();
         itk::ImageRegionIterator<OutputImageType> outItr(output, outputRegionForThread);
-        typename OutputImageType::IndexType index, index_out;
+        typename OutputImageType::IndexType index;
 
         OutputImagePixelType nullVector;
         nullVector.SetSize((m_LOrder + 1) * (m_LOrder + 2) / 2);

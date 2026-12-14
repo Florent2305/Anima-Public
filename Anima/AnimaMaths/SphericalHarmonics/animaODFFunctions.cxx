@@ -169,11 +169,11 @@ void EstimateLocalODFRotationMatrix(vnl_matrix <double> &resVal, unsigned int l,
         for (unsigned int m = 1;m <= l;++m)
         {
             dValues(m+l,mp+l) = GetDValue(l,m,mp,beta);
-            dValues(l-m,mp+l) = GetDValue(l,-m,mp,beta);
+            dValues(l-m,mp+l) = GetDValue(l,-static_cast<int>(m),mp,beta);
         }
     }
 
-    for (int m = -l;m < 0;++m)
+    for (int m = -static_cast<int>(l);m < 0;++m)
     {
         unsigned int absm = abs(m);
 
@@ -181,7 +181,7 @@ void EstimateLocalODFRotationMatrix(vnl_matrix <double> &resVal, unsigned int l,
         if (m % 2 == 1)
             signm = -1;
 
-        for (int mp = -l;mp < 0;++mp)
+        for (int mp = -static_cast<int>(l);mp < 0;++mp)
         {
             int signmp = 1;
             if (mp % 2 == 1)
@@ -205,7 +205,7 @@ void EstimateLocalODFRotationMatrix(vnl_matrix <double> &resVal, unsigned int l,
         if (m % 2 == 0)
             signm1 = -1;
 
-        for (int mp = -l;mp < 0;++mp)
+        for (int mp = -static_cast<int>(l);mp < 0;++mp)
         {
             int signall = 1;
             if ((m+mp) % 2 == 1)

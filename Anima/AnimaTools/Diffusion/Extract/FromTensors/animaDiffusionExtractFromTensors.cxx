@@ -125,7 +125,7 @@ int main(int ac, const char** av)
         {
             trReader->Update();
         }
-        catch (itk::ExceptionObject &e)
+        catch (itk::ExceptionObject &)
         {
             std::cerr << "Problem reading transform file " << anglesAxisArg.getValue() << ", exiting" << std::endl;
             return EXIT_FAILURE;

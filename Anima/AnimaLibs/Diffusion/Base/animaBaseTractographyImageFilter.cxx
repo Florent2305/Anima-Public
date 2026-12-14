@@ -64,7 +64,6 @@ void BaseTractographyImageFilter::PrepareTractography()
     m_PointsToProcess.clear();
     
     IndexType tmpIndex;
-    PointType tmpPoint;
     ContinuousIndexType realIndex;
     
     m_FilteringValues.clear();

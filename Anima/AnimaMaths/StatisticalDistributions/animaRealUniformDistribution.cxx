@@ -60,8 +60,8 @@ namespace anima
     void RealUniformDistribution::Random(SampleType &sample, GeneratorType &generator)
     {
         UniformDistributionType unifDistr(m_LowerBoundParameter, m_UpperBoundParameter);
-        unsigned int nSamples = sample.size();
-        for (unsigned int i = 0; i < nSamples; ++i)
+        std::size_t nSamples = sample.size();
+        for (std::size_t i = 0; i < nSamples; ++i)
             sample[i] = unifDistr(generator);
     }
 

@@ -109,7 +109,10 @@ void LowMemoryPatientToGroupComparisonBridge::Update(int specificSplitToDo, bool
         std::cout << "Results computed... Writing output parcel..." << std::endl;
 
         char numSplit[2048];
-        snprintf(numSplit, sizeof(numSplit), "_%ld_%ld_%ld.nrrd", splitIndexesToProcess[i][0], splitIndexesToProcess[i][1], splitIndexesToProcess[i][2]);
+        snprintf(numSplit, sizeof(numSplit), "_%lld_%lld_%lld.nrrd",
+                 static_cast<long long>(splitIndexesToProcess[i][0]),
+                 static_cast<long long>(splitIndexesToProcess[i][1]),
+                 static_cast<long long>(splitIndexesToProcess[i][2]));
 
         //Write outputs
         std::string outputName = m_OutputName + numSplit;
@@ -140,7 +143,10 @@ void LowMemoryPatientToGroupComparisonBridge::Update(int specificSplitToDo, bool
                     {
                         OutputImageType::RegionType tmpBlRegion = m_DataLTImages->GetSpecificBlockRegion(tmpInd);
                         char numSplit[2048];
-                        snprintf(numSplit, sizeof(numSplit), "_%ld_%ld_%ld.nrrd", tmpInd[0], tmpInd[1], tmpInd[2]);
+                        snprintf(numSplit, sizeof(numSplit), "_%lld_%lld_%lld.nrrd",
+                                 static_cast<long long>(tmpInd[0]),
+                                 static_cast<long long>(tmpInd[1]),
+                                 static_cast<long long>(tmpInd[2]));
 
                         tmpFileOut << "<BLOCK>" << std::endl;
                         tmpFileOut << "BLOCK_FILE=" << m_OutputName + numSplit << std::endl;

@@ -1,4 +1,5 @@
 #include "animaSegPerfResults.h"
+#include <animaOSAL.h>
 
 #include <string.h>
 #include <stdio.h>
@@ -105,7 +106,7 @@ bool SegPerfResults::save()
     if (m_bTxt)
     {
         std::string outFileName = m_pchBaseOutputFileName + ".txt";
-        fOut = fopen(outFileName.c_str(), "wb");
+        fOut = ANIMA_FOPEN(outFileName.c_str(), "wb");
 
         if (fOut)
         {
@@ -128,7 +129,7 @@ bool SegPerfResults::save()
     if (m_bXml)
     {
         std::string outFileName = m_pchBaseOutputFileName + ".xml";
-        fOut = fopen(outFileName.c_str(), "wb");
+        fOut = ANIMA_FOPEN(outFileName.c_str(), "wb");
 
         if (fOut)
         {

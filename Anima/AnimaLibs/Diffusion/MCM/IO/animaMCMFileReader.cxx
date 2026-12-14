@@ -51,7 +51,7 @@ itk::IOComponentEnum GetMCMComponentType(std::string fileName)
     {
         imageIO->ReadImageInformation();
     }
-    catch(itk::ExceptionObject &e)
+    catch(itk::ExceptionObject &)
     {
         return itk::IOComponentEnum::UNKNOWNCOMPONENTTYPE;
     }
