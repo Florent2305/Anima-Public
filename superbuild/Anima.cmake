@@ -1,6 +1,13 @@
-set (proj Anima)
+## #############################################################################
+## ExternalProject: Anima (main project)
+## Options:      BUILD_ANIMA_TOOLS, BUILD_ANIMA_TESTING, BUILD_ANIMA_DOCUMENTATION,
+##               USE_NLOPT, USE_RPI, USE_VTK, ANIMA_*MSVC*
+## Dependencies: ${Anima_DEPS} (all enabled external dependencies)
+## #############################################################################
 
-set (cmake_cache_args
+set(proj Anima)
+
+set(cmake_cache_args
   ${common_cache_args}
   -DEXECUTABLE_OUTPUT_PATH:PATH=${CMAKE_BINARY_DIR}/bin
   -DLIBRARY_OUTPUT_PATH:PATH=${CMAKE_BINARY_DIR}/lib
@@ -31,7 +38,7 @@ set (cmake_cache_args
   -DANIMA_MSVC_USE_MULTI_TOOL_TASK:BOOL=${ANIMA_MSVC_USE_MULTI_TOOL_TASK}
   -DANIMA_MSVC_EMBEDDED_DEBUG_INFO:BOOL=${ANIMA_MSVC_EMBEDDED_DEBUG_INFO}
   -DANIMA_MSVC_MAX_PROCESS_COUNT:STRING=${ANIMA_MSVC_MAX_PROCESS_COUNT}
-  )
+)
 
 ExternalProject_Add(${proj}
   DEPENDS ${${proj}_DEPS}
@@ -44,7 +51,7 @@ ExternalProject_Add(${proj}
   BUILD_ALWAYS 1
   BINARY_DIR ${CMAKE_BINARY_DIR}/${proj}
   INSTALL_COMMAND ""
-  )
+)
 
 ExternalProject_Get_Property(${proj} binary_dir)
 set(${proj}_BUILD_DIR ${binary_dir})

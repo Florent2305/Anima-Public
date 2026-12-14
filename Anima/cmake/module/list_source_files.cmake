@@ -71,17 +71,17 @@ foreach(dir ${ARGV})
 ## Group files for visual studio
 ## #############################################################################
 
-  if (WIN32)
+  if(WIN32)
     if(${project_name}_HEADERS)
       list(REMOVE_DUPLICATES ${project_name}_HEADERS)
       source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} PREFIX "Header Files" FILES ${${project_name}_HEADERS})
     endif()
-  
+
     if(${project_name}_SOURCES)
       list(REMOVE_DUPLICATES ${project_name}_SOURCES)
       source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} PREFIX "Source Files" FILES ${${project_name}_SOURCES})
     endif()
-  
+
     if(${project_name}_TEMPLATES)
       list(REMOVE_DUPLICATES ${project_name}_TEMPLATES)
       source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} PREFIX "Template Files" FILES ${${project_name}_TEMPLATES})
@@ -166,17 +166,17 @@ foreach(dir ${ARGV})
 ## Group files for visual studio
 ## #############################################################################
 
-  if (WIN32)
+  if(WIN32)
     if(${project_name}_HEADERS)
       list(REMOVE_DUPLICATES ${project_name}_HEADERS)
       source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} PREFIX "Header Files" FILES ${${project_name}_HEADERS})
     endif()
-  
+
     if(${project_name}_SOURCES)
       list(REMOVE_DUPLICATES ${project_name}_SOURCES)
       source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} PREFIX "Source Files" FILES ${${project_name}_SOURCES})
     endif()
-  
+
     if(${project_name}_TEMPLATES)
       list(REMOVE_DUPLICATES ${project_name}_TEMPLATES)
       source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} PREFIX "Template Files" FILES ${${project_name}_TEMPLATES})
@@ -197,7 +197,7 @@ macro(list_include_dirs project_name)
 # ${project_name}_TEMPLATES into ${project_name}_INCLUDE_PATHS.
 #
 ################################################################################
-  
+
 foreach(header ${${project_name}_HEADERS})
   cmake_path(GET header PARENT_PATH header_path)
   list(APPEND ${project_name}_INCLUDE_PATHS ${header_path})

@@ -1,7 +1,13 @@
-set (proj TCLAP)
+## #############################################################################
+## ExternalProject: TCLAP (header-only command-line parser)
+## Options:      USE_SYSTEM_TCLAP (in root CMakeLists.txt)
+## Dependencies: none
+## #############################################################################
 
-set (location "")
-if (NOT DEFINED ${proj}_SRC_DIR)
+set(proj TCLAP)
+
+set(location "")
+if(NOT DEFINED ${proj}_SRC_DIR)
   set(location URL https://sourceforge.net/projects/tclap/files/tclap-1.2.1.tar.gz/download)
 endif()
 
@@ -15,8 +21,7 @@ ExternalProject_Add(${proj}
   CONFIGURE_COMMAND ""
   UPDATE_COMMAND ""
   INSTALL_COMMAND ""
-  )
+)
 
 set(${proj}_SRC_DIR ${CMAKE_SOURCE_DIR}/External-Projects/${proj}/include)
-
 set(Anima_DEPS "${Anima_DEPS};${proj}")

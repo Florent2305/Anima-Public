@@ -11,13 +11,13 @@ set(GITHUB_FOUND FALSE)
 if(EXISTS "${SSH_KNOWN_HOSTS_PATH}")
   file(STRINGS "${SSH_KNOWN_HOSTS_PATH}" KNOWN_HOSTS REGEX github\\.com)
   list(LENGTH KNOWN_HOSTS N)
-  set (INDEX 0)
+  set(INDEX 0)
 
   while(INDEX LESS N)
     list(GET KNOWN_HOSTS ${INDEX} KNOWN_HOST)
     string(STRIP "${KNOWN_HOST}" KNOWN_HOST)
     string(COMPARE EQUAL "${KNOWN_HOST}" "${GITHUB_SIGN}" GITHUB_FOUND)
-    if (GITHUB_FOUND)
+    if(GITHUB_FOUND)
       message(STATUS "Found Github's SSH signature in ${SSH_KNOWN_HOSTS_PATH}")
       break()
     endif()
@@ -25,10 +25,10 @@ if(EXISTS "${SSH_KNOWN_HOSTS_PATH}")
   endwhile()
 endif()
 
-if (NOT GITHUB_FOUND)
+if(NOT GITHUB_FOUND)
   file(MAKE_DIRECTORY "${HOME_PATH}/.ssh")
-  message(STATUS 
-    "Could not find Github's SSH signature, appending to ${SSH_KNOWN_HOSTS_PATH}..." 
+  message(STATUS
+    "Could not find Github's SSH signature, appending to ${SSH_KNOWN_HOSTS_PATH}..."
     )
   file(APPEND "${SSH_KNOWN_HOSTS_PATH}" "\n${GITHUB_SIGN}\n")
 endif()
@@ -51,13 +51,13 @@ execute_process(COMMAND ${SSH_BIN} -T git@github.com
 ## Test for a SSH key
 ## #############################################################################
 
-if (SSH_TEST_RESULT EQUAL 255) 
-  if (EXISTS "${HOME_PATH}/.ssh/id_ed25519.pub")
+if(SSH_TEST_RESULT EQUAL 255)
+  if(EXISTS "${HOME_PATH}/.ssh/id_ed25519.pub")
     set(SSH_PUB_KEY "${HOME_PATH}/.ssh/id_ed25519.pub")
   else()
     set(SSH_PUB_KEY "${HOME_PATH}/.ssh/id_rsa.pub")
   endif()
-  if (NOT EXISTS "${SSH_PUB_KEY}")
+  if(NOT EXISTS "${SSH_PUB_KEY}")
     message(FATAL_ERROR
       "Could not find a public SSH key, you need to generate one."
       )
@@ -68,17 +68,17 @@ if (SSH_TEST_RESULT EQUAL 255)
   endif()
 
   file(READ ${SSH_PUB_KEY} SSH_PUB_KEY_VALUE)
-  message(FATAL_ERROR 
-    "Could not connect to GitHub using SSH public key (found here : ${SSH_PUB_KEY}) 
-    Add this key to your GitHub account ( https://github.com/settings/ssh ) : 
-    ${SSH_PUB_KEY_VALUE}" 
+  message(FATAL_ERROR
+    "Could not connect to GitHub using SSH public key (found here : ${SSH_PUB_KEY})
+    Add this key to your GitHub account ( https://github.com/settings/ssh ) :
+    ${SSH_PUB_KEY_VALUE}"
     )
 else()
   message( STATUS "GitHub access successful !" )
 endif()
 
-set (SKIP_GITHUB_TESTS ON CACHE BOOL 
-  "GitHub access tests were successful, set ON to force re-evaluation" 
+set(SKIP_GITHUB_TESTS ON CACHE BOOL
+  "GitHub access tests were successful, set ON to force re-evaluation"
   FORCE
   )
 

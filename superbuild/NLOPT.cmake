@@ -1,6 +1,12 @@
-set (proj NLOPT)
+## #############################################################################
+## ExternalProject: NLOPT (nonlinear optimization library)
+## Options:      USE_NLOPT, USE_SYSTEM_NLOPT, LATEST_ALL / LATEST_NLOPT
+## Dependencies: none
+## #############################################################################
 
-set (cmake_args
+set(proj NLOPT)
+
+set(cmake_args
   ${common_cache_args}
   -DNLOPT_GUILE:BOOL=OFF
   -DNLOPT_MATLAB:BOOL=OFF
@@ -10,13 +16,13 @@ set (cmake_args
   -DNLOPT_SWIG:BOOL=OFF
   -DNLOPT_TESTS:BOOL=OFF
   -DNLOPT_CXX:BOOL=ON
-  )
+)
 
 option(LATEST_NLOPT "Use latest NLOPT (default branch) instead of pinned release tag" OFF)
 
-set (location "")
-if (NOT DEFINED ${proj}_SRC_DIR)
-  if (LATEST_ALL OR LATEST_NLOPT)
+set(location "")
+if(NOT DEFINED ${proj}_SRC_DIR)
+  if(LATEST_ALL OR LATEST_NLOPT)
     set(location GIT_REPOSITORY ${GITHUB_PREFIX}stevengj/nlopt.git)
   else()
     set(tag v2.11.0)
@@ -34,7 +40,7 @@ ExternalProject_Add(${proj}
   LIST_SEPARATOR |
   BINARY_DIR ${CMAKE_BINARY_DIR}/${proj}
   INSTALL_COMMAND ""
-  )
+)
 
 ExternalProject_Get_Property(${proj} binary_dir source_dir)
 set(${proj}_BUILD_DIR ${binary_dir})

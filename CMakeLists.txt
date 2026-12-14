@@ -19,7 +19,7 @@ set(CMAKE_MODULE_PATH
   ${CMAKE_MODULE_PATH}
   )
 
-set (CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 17)
 
 include(MsvcParallelBuild)
 
@@ -58,7 +58,7 @@ set(Anima_DEPS "")
 # Boost
 option(USE_SYSTEM_BOOST "Use system installed Boost" OFF)
 
-if (USE_SYSTEM_BOOST)
+if(USE_SYSTEM_BOOST)
   find_package(Boost 1.66.0 CONFIG QUIET)
   if(Boost_FOUND AND NOT Boost_INCLUDE_DIR)
     if(DEFINED Boost_INCLUDE_DIRS)
@@ -78,7 +78,7 @@ endif()
 # TCLAP
 option(USE_SYSTEM_TCLAP "Use system installed TCLAP" OFF)
 
-if (USE_SYSTEM_TCLAP)
+if(USE_SYSTEM_TCLAP)
   find_package(TCLAP REQUIRED)
   set(TCLAP_SRC_DIR ${TCLAP_INCLUDE_DIR})
 else()
@@ -88,7 +88,7 @@ endif()
 # TinyXML2
 option(USE_SYSTEM_TinyXML2 "Use system installed TinyXML2" OFF)
 
-if (USE_SYSTEM_TinyXML2)
+if(USE_SYSTEM_TinyXML2)
   find_package(TinyXML2 REQUIRED)
   set(TinyXML2_SRC_DIR ${TinyXML2_INCLUDE_DIR})
   set(TinyXML2_BUILD_DIR ${TinyXML2_LIBRARY_DIR})
@@ -97,10 +97,10 @@ else()
 endif()
 
 # NLOPT
-if (USE_NLOPT)
+if(USE_NLOPT)
   option(USE_SYSTEM_NLOPT "Use system installed NLOPT" OFF)
 
-  if (USE_SYSTEM_NLOPT)
+  if(USE_SYSTEM_NLOPT)
     find_package(NLOPT REQUIRED)
     set(NLOPT_SRC_DIR ${NLOPT_INCLUDE_DIR})
     set(NLOPT_BUILD_DIR ${NLOPT_LIBRARY_DIR})
@@ -110,10 +110,10 @@ if (USE_NLOPT)
 endif()
 
 # VTK
-if (USE_VTK)
+if(USE_VTK)
   option(USE_SYSTEM_VTK "Use system installed VTK" OFF)
 
-  if (USE_SYSTEM_VTK)
+  if(USE_SYSTEM_VTK)
     find_package(VTK REQUIRED)
     set(VTK_BUILD_DIR ${VTK_DIR})
   else()
@@ -124,7 +124,7 @@ endif()
 # ITK
 option(USE_SYSTEM_ITK "Use system installed ITK" OFF)
 
-if (USE_SYSTEM_ITK)
+if(USE_SYSTEM_ITK)
   find_package(ITK REQUIRED)
   set(ITK_BUILD_DIR ${ITK_DIR})
 else()
@@ -132,10 +132,10 @@ else()
 endif()
 
 # RPI
-if (USE_RPI)
+if(USE_RPI)
   option(USE_SYSTEM_RPI "Use system installed RPI" OFF)
 
-  if (USE_SYSTEM_RPI)
+  if(USE_SYSTEM_RPI)
     find_package(RPI REQUIRED)
     set(RPI_BUILD_DIR ${RPI_DIR})
   else()

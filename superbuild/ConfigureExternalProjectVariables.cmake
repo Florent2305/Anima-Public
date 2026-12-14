@@ -7,37 +7,37 @@ endif()
 # Handle Mac compiling option if CMake version greater or equal to 3
 set(MACOSX_RPATH_OPTION "-DCMAKE_MACOSX_RPATH:BOOL=OFF")
 
-set(common_c_flags 
+set(common_c_flags
   "${CMAKE_C_FLAGS} ${CMAKE_C_FLAGS_INIT} ${ADDITIONAL_C_FLAGS}"
   )
 
-set(common_cxx_flags 
+set(common_cxx_flags
   "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_INIT} ${ADDITIONAL_CXX_FLAGS}"
   )
 
 set(c_flags "${common_c_flags}")
 set(cxx_flags "${common_cxx_flags}")
-if (UNIX AND NOT BUILD_SHARED_LIBS AND "${CMAKE_SYSTEM_PROCESSOR}" MATCHES 64)
-  set (c_flags "${c_flags} -fPIC")
-  set (cxx_flags "${cxx_flags} -fPIC")
+if(UNIX AND NOT BUILD_SHARED_LIBS AND "${CMAKE_SYSTEM_PROCESSOR}" MATCHES 64)
+  set(c_flags "${c_flags} -fPIC")
+  set(cxx_flags "${cxx_flags} -fPIC")
 endif()
 
 set(_msvc_ep_cache_args "")
-if (MSVC AND ANIMA_ENABLE_MSVC_PARALLEL_BUILD)
-  if (ANIMA_MSVC_EMBEDDED_DEBUG_INFO)
+if(MSVC AND ANIMA_ENABLE_MSVC_PARALLEL_BUILD)
+  if(ANIMA_MSVC_EMBEDDED_DEBUG_INFO)
     list(APPEND _msvc_ep_cache_args
       -DCMAKE_POLICY_DEFAULT_CMP0141:STRING=NEW
       "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT:STRING=${CMAKE_MSVC_DEBUG_INFORMATION_FORMAT}"
     )
   endif()
-  if (ANIMA_MSVC_USE_MULTI_TOOL_TASK AND CMAKE_VS_GLOBALS)
+  if(ANIMA_MSVC_USE_MULTI_TOOL_TASK AND CMAKE_VS_GLOBALS)
     string(REPLACE ";" "|" _vs_globals_escaped "${CMAKE_VS_GLOBALS}")
     list(APPEND _msvc_ep_cache_args
       "-DCMAKE_VS_GLOBALS:STRING=${_vs_globals_escaped}"
     )
-  elseif (NOT ANIMA_MSVC_USE_MULTI_TOOL_TASK)
+  elseif(NOT ANIMA_MSVC_USE_MULTI_TOOL_TASK)
     set(_mp_flag "/MP")
-    if (ANIMA_MSVC_MAX_PROCESS_COUNT MATCHES "^[1-9][0-9]*$")
+    if(ANIMA_MSVC_MAX_PROCESS_COUNT MATCHES "^[1-9][0-9]*$")
       set(_mp_flag "/MP${ANIMA_MSVC_MAX_PROCESS_COUNT}")
     endif()
     set(c_flags "${c_flags} ${_mp_flag}")
@@ -59,16 +59,16 @@ set(common_cache_args
   ${_msvc_ep_cache_args}
 )
 
-if (CMAKE_C_COMPILER_LAUNCHER)
+if(CMAKE_C_COMPILER_LAUNCHER)
   list(APPEND common_cache_args -DCMAKE_C_COMPILER_LAUNCHER:STRING=${CMAKE_C_COMPILER_LAUNCHER})
 endif()
-if (CMAKE_CXX_COMPILER_LAUNCHER)
+if(CMAKE_CXX_COMPILER_LAUNCHER)
   list(APPEND common_cache_args -DCMAKE_CXX_COMPILER_LAUNCHER:STRING=${CMAKE_CXX_COMPILER_LAUNCHER})
 endif()
 
 set(EP_PATH_SOURCE ${PROJECT_SOURCE_DIR}/External-Projects)
 
-if (CMAKE_EXTRA_GENERATOR)
+if(CMAKE_EXTRA_GENERATOR)
   set(cmake_gen "${CMAKE_EXTRA_GENERATOR} -G ${CMAKE_GENERATOR}")
 else()
   set(cmake_gen "${CMAKE_GENERATOR}")

@@ -17,7 +17,11 @@ add_library(${PROJECT_NAME} ${${PROJECT_NAME}_CFILES})
 ## set target properties
 ## ##############################################################################
 
-target_include_directories(${PROJECT_NAME} PUBLIC ${${PROJECT_NAME}_INCLUDE_PATHS})
+target_include_directories(${PROJECT_NAME} PUBLIC
+  "$<BUILD_INTERFACE:${${PROJECT_NAME}_INCLUDE_PATHS}>"
+  "$<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/exports>"
+  $<INSTALL_INTERFACE:include/Anima>
+)
 
 ## #############################################################################
 ## Link

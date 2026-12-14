@@ -12,7 +12,7 @@ list_source_files(${PROJECT_NAME}
 ## add lib
 ## ##############################################################################
 
-add_library(${PROJECT_NAME} 
+add_library(${PROJECT_NAME}
   ${${PROJECT_NAME}_CFILES}
 )
 

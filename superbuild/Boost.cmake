@@ -1,7 +1,13 @@
-set (proj Boost)
+## #############################################################################
+## ExternalProject: Boost (header-only)
+## Options:      USE_SYSTEM_BOOST (in root CMakeLists.txt)
+## Dependencies: none
+## #############################################################################
 
-set (location "")
-if (NOT DEFINED ${proj}_SRC_DIR)
+set(proj Boost)
+
+set(location "")
+if(NOT DEFINED ${proj}_SRC_DIR)
   set(location URL https://archives.boost.io/release/1.83.0/source/boost_1_83_0.tar.gz)
 endif()
 
@@ -16,7 +22,7 @@ ExternalProject_Add(${proj}
   CONFIGURE_COMMAND ""
   UPDATE_COMMAND ""
   INSTALL_COMMAND ""
-  )
+)
 
 set(${proj}_SRC_DIR ${CMAKE_SOURCE_DIR}/External-Projects/${proj})
 set(Anima_DEPS "${Anima_DEPS};${proj}")

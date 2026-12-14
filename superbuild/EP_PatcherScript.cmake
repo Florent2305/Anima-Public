@@ -19,10 +19,10 @@ function(ep_GenerateValidPatcherScript ep OutVar patch)
                     OUTPUT_QUIET
                     ERROR_QUIET)
 
-    if (PATCH_ALREADY_APPLIED EQUAL 0) #As all OS system commands: 0 is Ok, not 0 is bad.
+    if(PATCH_ALREADY_APPLIED EQUAL 0) #As all OS system commands: 0 is Ok, not 0 is bad.
       # The patch is already applied
       message("The patch ${patch} for the external project ${ep} is already applied")
-      set (PATCHES_TO_APPLY_CUR "") #Then erase PATCHES_TO_APPLY_CUR
+      set(PATCHES_TO_APPLY_CUR "") #Then erase PATCHES_TO_APPLY_CUR
     else()
       execute_process(COMMAND ${GIT_BIN} apply --ignore-whitespace --check ${ANIMA_SOURCE_DIR}/superbuild/patches/${patch}
                       WORKING_DIRECTORY ${EP_PATH_SOURCE}/${ep}
@@ -47,7 +47,7 @@ function(ep_GenerateValidPatcherScript ep OutVar patch)
   set(PATCHES_TO_APPLY ${PATCHES_TO_APPLY} ${PATCHES_TO_APPLY_CUR})
 
   set(PATCH_COMMAND "")
-  if (NOT "${PATCHES_TO_APPLY}" STREQUAL "")
+  if(NOT "${PATCHES_TO_APPLY}" STREQUAL "")
     set(PATCH_COMMAND ${GIT_BIN} apply --ignore-whitespace ${PATCHES_TO_APPLY})
   endif()
 

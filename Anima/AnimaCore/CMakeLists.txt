@@ -17,7 +17,11 @@ add_library(${PROJECT_NAME} ${${PROJECT_NAME}_CFILES})
 # set target properties
 # ##############################################################################
 
-target_include_directories(${PROJECT_NAME} PUBLIC ${${PROJECT_NAME}_INCLUDE_PATHS})
+target_include_directories(${PROJECT_NAME} PUBLIC
+  "$<BUILD_INTERFACE:${${PROJECT_NAME}_INCLUDE_PATHS}>"
+  "$<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/exports>"
+  $<INSTALL_INTERFACE:include/Anima>
+)
 
 ## #############################################################################
 ## Link
@@ -25,10 +29,18 @@ target_include_directories(${PROJECT_NAME} PUBLIC ${${PROJECT_NAME}_INCLUDE_PATH
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
   ITKCommon
-  ${TinyXML2_LIBRARY}
-  ${VTK_PREFIX}IOXML
-  ${VTK_PREFIX}IOLegacy
 )
+
+if(TinyXML2_FOUND)
+  target_link_libraries(${PROJECT_NAME} PUBLIC TinyXML2::tinyxml2)
+endif()
+
+if(USE_VTK)
+  target_link_libraries(${PROJECT_NAME} PUBLIC
+    ${VTK_PREFIX}IOXML
+    ${VTK_PREFIX}IOLegacy
+  )
+endif()
 
 ## ###############################################################################
 ##  Auto generate the export file for the libs

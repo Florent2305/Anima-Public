@@ -1,16 +1,22 @@
-set (proj RPI)
+## #############################################################################
+## ExternalProject: RPI (Registration Programming Interface)
+## Options:      USE_RPI, USE_SYSTEM_RPI, LATEST_ALL / LATEST_RPI
+## Dependencies: ITK (when USE_SYSTEM_ITK=OFF)
+## #############################################################################
 
-set (cmake_args
+set(proj RPI)
+
+set(cmake_args
   ${common_cache_args}
   -DRPI_BUILD_EXAMPLES:BOOL=OFF
   -DITK_DIR:PATH=${ITK_BUILD_DIR}
-  )
+)
 
 option(LATEST_RPI "Use latest RPI (default branch) instead of pinned release tag" OFF)
 
-set (location "")
-if (NOT DEFINED ${proj}_SRC_DIR)
-  if (LATEST_ALL OR LATEST_RPI)
+set(location "")
+if(NOT DEFINED ${proj}_SRC_DIR)
+  if(LATEST_ALL OR LATEST_RPI)
     set(location GIT_REPOSITORY ${GITHUB_PREFIX}Inria-Asclepios/RPI.git)
   else()
     set(tag V2.0.0)
@@ -19,7 +25,7 @@ if (NOT DEFINED ${proj}_SRC_DIR)
 endif()
 
 set(${proj}_DEPS "")
-if (NOT USE_SYSTEM_ITK)
+if(NOT USE_SYSTEM_ITK)
   set(${proj}_DEPS "${${proj}_DEPS};ITK")
 endif()
 
@@ -34,7 +40,7 @@ ExternalProject_Add(${proj}
   LIST_SEPARATOR |
   BINARY_DIR ${CMAKE_BINARY_DIR}/${proj}
   INSTALL_COMMAND ""
-  )
+)
 
 ExternalProject_Get_Property(${proj} binary_dir)
 set(${proj}_BUILD_DIR ${binary_dir})

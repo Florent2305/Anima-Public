@@ -123,7 +123,7 @@ file(MAKE_DIRECTORY "${TMP_PACKAGING_DIR}")
 set(_packaged_exes "")
 set(_packaged_libs "")
 
-if (NOT WIN32)
+if(NOT WIN32)
   file(GLOB _anima_bins "@CMAKE_BINARY_DIR@/Anima/bin/*")
   foreach(_bin ${_anima_bins})
     if(NOT IS_DIRECTORY "${_bin}")

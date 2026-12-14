@@ -32,11 +32,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check CMake style (no tabs)
+      - name: Check CMake style (no tabs, no trailing spaces)
         run: |
           if grep -rn $'\t' --include="CMakeLists.txt" --include="*.cmake" --include="*.cmake.in" \
             --exclude-dir="External-Projects" --exclude-dir="AnimaTools" .; then
             echo "Error: tab characters found in CMake files (see .editorconfig)"
+            exit 1
+          fi
+          if grep -rnE '[[:blank:]]+$' --include="CMakeLists.txt" --include="*.cmake" --include="*.cmake.in" \
+            --exclude-dir="External-Projects" --exclude-dir="AnimaTools" .; then
+            echo "Error: trailing whitespace found in CMake files (see .editorconfig)"
             exit 1
           fi
 

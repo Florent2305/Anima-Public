@@ -3,7 +3,7 @@ find_package(ITK REQUIRED)
 
 set(_ITKVersionString "${ITK_VERSION_MAJOR}.${ITK_VERSION_MINOR}.${ITK_VERSION_PATCH}" )
 math(EXPR _ITKVersionNum "${ITK_VERSION_MAJOR}*100*100 + ${ITK_VERSION_MINOR}*100 + ${ITK_VERSION_PATCH}")
-  
+
 if(_ITKVersionNum LESS 50000)
   message(SEND_ERROR "The ITK version you want to use (${_ITKVersionString}) is not supported by this project. Please use a more recent version of ITK. The minimum required version is 5.0.0")
 else()
@@ -48,8 +48,8 @@ if(BUILD_TOOLS)
 endif()
 
 # NL-OPT
-option(USE_NLOPT 
-  "Use NL-OPT external library (necessary for some optimizers)" 
+option(USE_NLOPT
+  "Use NL-OPT external library (necessary for some optimizers)"
   OFF
   )
 
@@ -58,24 +58,24 @@ if(USE_NLOPT)
 endif()
 
 # TinyXML2
-if (BUILD_MODULE_REGISTRATION OR BUILD_MODULE_DIFFUSION)
+if(BUILD_MODULE_REGISTRATION OR BUILD_MODULE_DIFFUSION)
   find_package(TinyXML2 REQUIRED)
 endif()
 
 # VTK
-if (BUILD_MODULE_REGISTRATION OR BUILD_MODULE_DIFFUSION OR BUILD_MODULE_MATHS)
+if(BUILD_MODULE_REGISTRATION OR BUILD_MODULE_DIFFUSION OR BUILD_MODULE_MATHS)
   option(USE_VTK "Use VTK libraries (necessary for some registration tools and tractography)" OFF)
 
   if(USE_VTK)
     find_package(VTK REQUIRED COMPONENTS vtkCommonCore vtkFiltersCore vtkIOXML vtkIOLegacy vtksys QUIET)
 
-    if (VTK_VERSION_MAJOR LESS 7)
+    if(VTK_VERSION_MAJOR LESS 7)
       message(SEND_ERROR "VTK has to be version 7 or higher.")
     endif()
 
     set(VTK_PREFIX "VTK::")
     set(VTKSYS_LIBRARY VTK::vtksys)
-    if (VTK_VERSION VERSION_LESS "8.90.0")
+    if(VTK_VERSION VERSION_LESS "8.90.0")
         include(${VTK_USE_FILE})
         set(VTK_PREFIX "vtk")
         set(VTKSYS_LIBRARY vtksys)
@@ -84,7 +84,7 @@ if (BUILD_MODULE_REGISTRATION OR BUILD_MODULE_DIFFUSION OR BUILD_MODULE_MATHS)
 endif()
 
 # Asclepios RPI
-if (BUILD_MODULE_REGISTRATION)
+if(BUILD_MODULE_REGISTRATION)
   option(USE_RPI "Use Asclepios RPI library (necessary for Block-Matching)" OFF)
 
   if(USE_RPI)

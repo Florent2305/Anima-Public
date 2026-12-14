@@ -7,7 +7,7 @@ set(HOME_PATH $ENV{HOME})
 ## #############################################################################
 ## Look for windows specific programs
 ## #############################################################################
-if (WIN32)
+if(WIN32)
   set(HOME_PATH $ENV{HOMEDRIVE}$ENV{HOMEPATH})
 endif()
 
@@ -15,7 +15,7 @@ endif()
 ## Look for Git
 ## #############################################################################
 find_program(GIT_BIN NAMES git)
-if (NOT GIT_BIN)
+if(NOT GIT_BIN)
   message(SEND_ERROR "You need to install Git and add it to the PATH environment variable.")
 else()
   mark_as_advanced(GIT_BIN)
@@ -25,7 +25,7 @@ endif()
 ## Look for SSH
 ## #############################################################################
 find_program(SSH_BIN NAMES ssh)
-if (NOT SSH_BIN)
+if(NOT SSH_BIN)
   message(SEND_ERROR "You need to install SSH and add it to the PATH environment variable.")
 else()
   mark_as_advanced(SSH_BIN)
@@ -34,9 +34,9 @@ endif()
 ## #############################################################################
 ## Test ssh access for github
 ## #############################################################################
-set (SKIP_GITHUB_TESTS OFF CACHE BOOL "Set this to ON to skip GitHub access tests")
+set(SKIP_GITHUB_TESTS OFF CACHE BOOL "Set this to ON to skip GitHub access tests")
 mark_as_advanced(SKIP_GITHUB_TESTS)
 
-if (NOT ${SKIP_GITHUB_TESTS} AND ${USE_GITHUB_SSH})
+if(NOT ${SKIP_GITHUB_TESTS} AND ${USE_GITHUB_SSH})
   include(GithubSshTest)
 endif()

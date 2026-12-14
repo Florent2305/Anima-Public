@@ -17,7 +17,11 @@ add_library(${PROJECT_NAME} ${${PROJECT_NAME}_CFILES})
 ## set target properties
 ## ##############################################################################
 
-target_include_directories(${PROJECT_NAME} PUBLIC ${${PROJECT_NAME}_INCLUDE_PATHS})
+target_include_directories(${PROJECT_NAME} PUBLIC
+  "$<BUILD_INTERFACE:${${PROJECT_NAME}_INCLUDE_PATHS}>"
+  "$<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/exports>"
+  $<INSTALL_INTERFACE:include/Anima>
+)
 
 ## #############################################################################
 ## Link
@@ -26,8 +30,11 @@ target_include_directories(${PROJECT_NAME} PUBLIC ${${PROJECT_NAME}_INCLUDE_PATH
 target_link_libraries(${PROJECT_NAME} PUBLIC
   ITKCommon
   ITKOptimizers
-  ${NLOPT_LIBRARY}
 )
+
+if(USE_NLOPT AND NLOPT_FOUND)
+  target_link_libraries(${PROJECT_NAME} PUBLIC NLOPT::nlopt)
+endif()
 
 ## ##############################################################################
 ## Auto generate the export file for the libs

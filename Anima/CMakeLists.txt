@@ -25,7 +25,7 @@ endif()
 add_definitions(-D${PROJECT_NAME}_VERSION="${${PROJECT_NAME}_VERSION}")
 
 #On windows, add definitions for M_PI
-if (WIN32)
+if(WIN32)
   add_definitions(-D_USE_MATH_DEFINES)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /fp:strict")
 endif()
@@ -63,7 +63,7 @@ set(LIBRARY_OUTPUT_PATH
   ${CMAKE_BINARY_DIR}/lib
   CACHE PATH "Single output directory for building all libraries."
   )
- 
+
 ## #############################################################################
 ## Setup project
 ## #############################################################################
@@ -109,6 +109,28 @@ endif()
 
 
 ## #############################################################################
+## add_subdirectories
+## #############################################################################
+
+# remove lib prefix for all platforms
+set(CMAKE_SHARED_LIBRARY_PREFIX "")
+set(CMAKE_STATIC_LIBRARY_PREFIX "")
+
+add_subdirectory(AnimaCore)
+if(BUILD_MODULE_MATHS)
+  add_subdirectory(AnimaMaths)
+endif()
+add_subdirectory(AnimaLibs)
+if(BUILD_TOOLS)
+  add_subdirectory(AnimaTools)
+endif()
+if(BUILD_TESTING)
+  enable_testing()
+  add_subdirectory(AnimaTests)
+endif()
+
+
+## #############################################################################
 ## Setup use file
 ## #############################################################################
 
@@ -122,7 +144,7 @@ endif()
 
 
 ## #############################################################################
-## Setup Configuration files
+## Setup Configuration and Export files
 ## #############################################################################
 
 if(EXISTS ${CMAKE_SOURCE_DIR}/cmake/${PROJECT_NAME}Config.cmake.in)
@@ -137,31 +159,22 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/cmake/${PROJECT_NAME}Config.cmake.in)
     VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMajorVersion
     )
+  export(EXPORT ANIMATargets
+    FILE "${${PROJECT_NAME}_BINARY_DIR}/${PROJECT_NAME}Targets.cmake"
+    NAMESPACE ANIMA::
+    )
+  install(EXPORT ANIMATargets
+    FILE ${PROJECT_NAME}Targets.cmake
+    NAMESPACE ANIMA::
+    DESTINATION lib/cmake/${PROJECT_NAME}
+    )
   install(FILES
     ${${PROJECT_NAME}_BINARY_DIR}/${PROJECT_NAME}Config.cmake
     ${${PROJECT_NAME}_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
     ${${PROJECT_NAME}_BINARY_DIR}/${PROJECT_NAME}Use.cmake
+    ${CMAKE_SOURCE_DIR}/cmake/FindNLOPT.cmake
+    ${CMAKE_SOURCE_DIR}/cmake/FindTCLAP.cmake
+    ${CMAKE_SOURCE_DIR}/cmake/FindTinyXML2.cmake
     DESTINATION lib/cmake/${PROJECT_NAME}
     )
 endif()
-
-
-## #############################################################################
-## add_subdirectories
-## #############################################################################
-
-# remove lib prefix for all platforms
-set(CMAKE_SHARED_LIBRARY_PREFIX "")
-set(CMAKE_STATIC_LIBRARY_PREFIX "")
-
-add_subdirectory(AnimaCore)
-add_subdirectory(AnimaLibs)
-add_subdirectory(AnimaMaths)
-if(BUILD_TOOLS)
-  add_subdirectory(AnimaTools)
-endif()
-if(BUILD_TESTING)
-  enable_testing()
-  add_subdirectory(AnimaTests)
-endif()
- 
